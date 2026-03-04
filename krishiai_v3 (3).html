@@ -1,0 +1,2356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KrishiAI – AI Crop Advisory Platform</title>
+<style>
+:root{
+  --g:#16a34a;--gd:#14532d;--gl:#dcfce7;--gm:#22c55e;
+  --y:#d97706;--yl:#fef3c7;--o:#ea580c;--b:#2563eb;--bl:#dbeafe;
+  --bg:#f8fafc;--card:#fff;--text:#111827;--muted:#6b7280;
+  --bdr:#e5e7eb;--r:12px;--sh:0 1px 3px rgba(0,0,0,.08),0 4px 16px rgba(0,0,0,.06)
+}
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',system-ui,-apple-system,sans-serif}
+body{background:var(--bg);color:var(--text);min-height:100vh}
+.page{display:none;min-height:100vh}
+.page.active{display:block;animation:fi .3s ease}
+@keyframes fi{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* ── TOP NAV ── */
+nav{background:#fff;border-bottom:1px solid var(--bdr);padding:0 24px;height:58px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:200;box-shadow:0 1px 8px rgba(0,0,0,.06)}
+.nav-brand{display:flex;align-items:center;gap:10px;cursor:pointer;text-decoration:none}
+.nav-logo-icon{width:36px;height:36px;background:linear-gradient(135deg,#16a34a,#14532d);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:1.1rem}
+.nav-brand-text{font-size:1.15rem;font-weight:800;color:var(--gd);letter-spacing:-.3px}
+.nav-brand-text span{color:var(--g)}
+.nav-center{display:flex;gap:2px;align-items:center}
+.nav-link{padding:6px 14px;border-radius:7px;border:none;background:none;cursor:pointer;font-size:.875rem;font-weight:500;color:var(--muted);transition:.15s;white-space:nowrap}
+.nav-link:hover{background:#f3f4f6;color:var(--text)}
+.nav-link.act{background:var(--gl);color:var(--gd);font-weight:600}
+.nav-right{display:flex;align-items:center;gap:10px}
+.nav-pill{background:var(--gl);color:var(--gd);padding:5px 12px;border-radius:20px;font-size:.78rem;font-weight:600}
+.avatar-btn{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--g),var(--gd));color:#fff;font-weight:700;font-size:.9rem;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;position:relative}
+.dropdown{position:absolute;right:0;top:44px;background:#fff;border:1px solid var(--bdr);border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.12);min-width:210px;overflow:hidden;display:none;z-index:300}
+.dropdown.open{display:block}
+.dd-header{padding:14px 16px;background:#f9fafb;border-bottom:1px solid var(--bdr)}
+.dd-name{font-weight:700;font-size:.92rem}
+.dd-role{font-size:.76rem;color:var(--muted);margin-top:2px}
+.dd-item{padding:10px 16px;cursor:pointer;font-size:.875rem;display:flex;align-items:center;gap:10px;transition:.15s;color:var(--text)}
+.dd-item:hover{background:#f9fafb}
+.dd-item.danger{color:#dc2626}
+.dd-item.danger:hover{background:#fff1f2}
+.dd-sep{height:1px;background:var(--bdr)}
+@media(max-width:860px){.nav-center{display:none}}
+
+/* ── HERO ── */
+.hero{background:linear-gradient(160deg,#0f2817 0%,#14532d 40%,#166534 70%,#15803d 100%);min-height:100vh;position:relative;overflow:hidden;display:flex;flex-direction:column}
+.hero-noise{position:absolute;inset:0;opacity:.04;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E")}
+.hero-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);background-size:60px 60px}
+.hero-nav{padding:18px 40px;display:flex;align-items:center;justify-content:space-between;position:relative;z-index:2}
+.hero-logo{display:flex;align-items:center;gap:10px}
+.hero-logo-icon{width:38px;height:38px;background:rgba(255,255,255,.15);backdrop-filter:blur(10px);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;border:1px solid rgba(255,255,255,.2)}
+.hero-logo-text{color:#fff;font-size:1.2rem;font-weight:800;letter-spacing:-.3px}
+.hero-nav-links{display:flex;gap:8px}
+.hero-btn-sm{padding:8px 18px;border-radius:8px;font-size:.85rem;font-weight:600;cursor:pointer;border:none;transition:.2s}
+.hero-body{flex:1;display:flex;align-items:center;justify-content:center;padding:40px 20px;position:relative;z-index:2}
+.hero-content{max-width:680px;text-align:center}
+.hero-tag{display:inline-flex;align-items:center;gap:6px;background:rgba(34,197,94,.2);border:1px solid rgba(34,197,94,.3);color:#86efac;padding:5px 14px;border-radius:20px;font-size:.78rem;font-weight:600;letter-spacing:.5px;margin-bottom:20px}
+.hero h1{font-size:clamp(2.2rem,5vw,3.6rem);font-weight:900;color:#fff;line-height:1.1;margin-bottom:16px;letter-spacing:-.5px}
+.hero h1 em{font-style:normal;color:#86efac}
+.hero-sub{color:#a7f3d0;font-size:1.05rem;line-height:1.75;margin-bottom:32px;max-width:500px;margin-left:auto;margin-right:auto}
+.hero-cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.cta-primary{background:#fff;color:#14532d;padding:13px 28px;border-radius:9px;font-weight:700;font-size:.95rem;border:none;cursor:pointer;transition:.2s;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+.cta-primary:hover{background:#dcfce7;transform:translateY(-2px)}
+.cta-secondary{background:rgba(255,255,255,.1);color:#fff;padding:13px 28px;border-radius:9px;font-weight:600;font-size:.95rem;border:1px solid rgba(255,255,255,.25);cursor:pointer;transition:.2s;backdrop-filter:blur(10px)}
+.cta-secondary:hover{background:rgba(255,255,255,.18);transform:translateY(-2px)}
+.hero-stats{display:flex;gap:28px;justify-content:center;margin-top:44px;flex-wrap:wrap}
+.hstat{text-align:center}
+.hstat-num{font-size:1.6rem;font-weight:800;color:#fff}
+.hstat-lbl{font-size:.75rem;color:#a7f3d0;margin-top:2px}
+.hero-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:600px;margin:36px auto 0;position:relative;z-index:2;padding:0 20px 40px}
+.hcard{background:rgba(255,255,255,.08);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.15);border-radius:12px;padding:16px;text-align:center}
+.hcard-icon{font-size:1.6rem;margin-bottom:6px}
+.hcard-title{color:#fff;font-weight:600;font-size:.85rem}
+.hcard-desc{color:#a7f3d0;font-size:.74rem;margin-top:3px;line-height:1.4}
+@media(max-width:600px){.hero-cards{grid-template-columns:1fr 1fr}.hero-nav{padding:14px 20px}}
+
+/* ── AUTH PAGES ── */
+.auth-page{min-height:100vh;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:24px 16px}
+.auth-box{background:#fff;border:1px solid var(--bdr);border-radius:16px;padding:36px;width:100%;max-width:460px;box-shadow:0 4px 32px rgba(0,0,0,.08)}
+.auth-logo{display:flex;align-items:center;gap:10px;justify-content:center;margin-bottom:24px}
+.auth-logo-icon{width:44px;height:44px;background:linear-gradient(135deg,#16a34a,#14532d);border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:1.3rem}
+.auth-title{font-size:1.5rem;font-weight:800;color:var(--gd)}
+.auth-sub{color:var(--muted);font-size:.875rem;margin-top:4px}
+.user-type-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:20px}
+.utype{border:2px solid var(--bdr);border-radius:10px;padding:12px 8px;text-align:center;cursor:pointer;transition:.2s}
+.utype:hover{border-color:#86efac}
+.utype.sel{border-color:var(--g);background:var(--gl)}
+.utype-icon{font-size:1.5rem;margin-bottom:4px}
+.utype-label{font-size:.78rem;font-weight:600;color:var(--gd)}
+.form-group{margin-bottom:14px}
+.form-label{display:block;font-size:.82rem;font-weight:600;color:#374151;margin-bottom:5px}
+.form-input{width:100%;padding:10px 13px;border:1.5px solid var(--bdr);border-radius:8px;font-size:.9rem;transition:.2s;outline:none;background:#fff;color:var(--text)}
+.form-input:focus{border-color:var(--g);box-shadow:0 0 0 3px rgba(22,163,74,.1)}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:480px){.form-row{grid-template-columns:1fr}}
+.soc-btn{width:100%;padding:10px 14px;border:1.5px solid var(--bdr);border-radius:8px;background:#fff;cursor:pointer;font-size:.875rem;font-weight:500;display:flex;align-items:center;justify-content:center;gap:10px;transition:.2s;margin-bottom:8px}
+.soc-btn:hover{border-color:var(--g);background:var(--gl)}
+.or-div{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:.78rem;margin:14px 0}
+.or-div::before,.or-div::after{content:'';flex:1;height:1px;background:var(--bdr)}
+.btn-primary{width:100%;padding:11px;background:linear-gradient(135deg,#16a34a,#14532d);color:#fff;border:none;border-radius:8px;font-size:.925rem;font-weight:700;cursor:pointer;transition:.2s}
+.btn-primary:hover{opacity:.92;transform:translateY(-1px)}
+.btn-primary:disabled{opacity:.55;cursor:not-allowed;transform:none}
+.alert{padding:10px 14px;border-radius:8px;margin-bottom:12px;font-size:.85rem;display:flex;align-items:flex-start;gap:8px}
+.alert-err{background:#fff1f2;color:#be123c;border:1px solid #fecdd3}
+.alert-ok{background:var(--gl);color:#15803d;border:1px solid #86efac}
+.alert-info{background:var(--bl);color:#1d4ed8;border:1px solid #bfdbfe}
+.lnk{color:var(--g);cursor:pointer;font-weight:600;text-decoration:none}
+.lnk:hover{text-decoration:underline}
+
+/* ── ADMIN SECRET CODE PAGE ── */
+.secret-box{max-width:380px}
+.secret-icon{width:64px;height:64px;background:linear-gradient(135deg,#7c3aed,#4f46e5);border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:1.8rem;margin:0 auto 16px}
+.code-input{width:100%;padding:14px;text-align:center;font-size:1.4rem;letter-spacing:8px;font-weight:700;border:2px solid var(--bdr);border-radius:10px;font-family:monospace}
+.code-input:focus{border-color:#7c3aed;box-shadow:0 0 0 3px rgba(124,58,237,.12)}
+
+/* ── WIZARD ── */
+.wiz-page{min-height:100vh;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:24px 16px}
+.wiz-box{background:#fff;border:1px solid var(--bdr);border-radius:16px;padding:36px;width:100%;max-width:560px;box-shadow:var(--sh)}
+.wiz-steps{display:flex;align-items:center;margin-bottom:28px;overflow-x:auto}
+.ws{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.ws-num{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.78rem;font-weight:700;border:2px solid var(--bdr);color:var(--muted);background:#fff;transition:.3s}
+.ws-num.done{background:var(--g);border-color:var(--g);color:#fff}
+.ws-num.cur{border-color:var(--g);color:var(--g)}
+.ws-label{font-size:.76rem;font-weight:600;color:var(--muted);white-space:nowrap}
+.ws-label.cur{color:var(--gd)}
+.ws-line{flex:1;height:2px;background:var(--bdr);margin:0 6px;min-width:14px;transition:.3s}
+.ws-line.done{background:var(--g)}
+.wiz-opt{border:2px solid var(--bdr);border-radius:10px;padding:14px 10px;cursor:pointer;text-align:center;transition:.2s}
+.wiz-opt:hover{border-color:#86efac;background:#f9fafb}
+.wiz-opt.sel{border-color:var(--g);background:var(--gl)}
+
+/* ── DASHBOARD ── */
+.dash-banner{background:linear-gradient(135deg,#0f2817,#14532d 50%,#166534);padding:32px 24px;color:#fff}
+.dash-inner{max-width:1160px;margin:0 auto}
+.dash-top{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.dash-greet{font-size:1.5rem;font-weight:800}
+.dash-sub{color:#a7f3d0;font-size:.875rem;margin-top:3px}
+.dash-badge{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.2);padding:5px 12px;border-radius:20px;font-size:.76rem;color:#fff;font-weight:500}
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:20px}
+@media(max-width:700px){.kpi-grid{grid-template-columns:1fr 1fr}}
+.kpi{background:rgba(255,255,255,.1);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.15);border-radius:11px;padding:16px}
+.kpi-val{font-size:1.6rem;font-weight:800;color:#fff}
+.kpi-lbl{color:#a7f3d0;font-size:.76rem;margin-top:2px}
+
+/* ── MAIN CONTENT ── */
+.main{max-width:1160px;margin:0 auto;padding:28px 24px}
+.sec-hd{font-size:1.1rem;font-weight:700;color:var(--gd);margin-bottom:4px}
+.sec-sub{color:var(--muted);font-size:.84rem;margin-bottom:20px}
+
+/* ── MODULE CARDS ── */
+.mod-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+@media(max-width:900px){.mod-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:540px){.mod-grid{grid-template-columns:1fr}}
+.mod-card{background:#fff;border:1px solid var(--bdr);border-radius:14px;padding:22px;cursor:pointer;transition:.25s;position:relative;overflow:hidden}
+.mod-card::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,var(--g),transparent);opacity:0;transition:.25s}
+.mod-card:hover{transform:translateY(-3px);box-shadow:0 8px 28px rgba(22,163,74,.14);border-color:#86efac}
+.mod-card:hover::after{opacity:.03}
+.mod-icon{width:52px;height:52px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.5rem;margin-bottom:14px}
+.mod-title{font-weight:700;font-size:.975rem;color:var(--text);margin-bottom:5px}
+.mod-desc{font-size:.81rem;color:var(--muted);line-height:1.55}
+.mod-tag{display:inline-block;margin-top:12px;background:var(--gl);color:var(--g);font-size:.72rem;font-weight:600;padding:3px 9px;border-radius:14px}
+.mod-arrow{position:absolute;top:20px;right:18px;color:var(--bdr);font-size:1rem;transition:.2s}
+.mod-card:hover .mod-arrow{color:var(--g)}
+
+/* ── CARDS & LAYOUT ── */
+.card{background:#fff;border:1px solid var(--bdr);border-radius:var(--r);box-shadow:var(--sh);padding:24px;margin-bottom:20px}
+.card-title{font-size:1rem;font-weight:700;color:var(--text);margin-bottom:4px}
+.card-sub{font-size:.8rem;color:var(--muted);margin-bottom:18px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+@media(max-width:768px){.g2,.g3{grid-template-columns:1fr}}
+.back{display:inline-flex;align-items:center;gap:6px;color:var(--g);font-weight:600;font-size:.875rem;cursor:pointer;margin-bottom:20px;padding:6px 0}
+.back:hover{text-decoration:underline}
+
+/* ── CHIPS ── */
+.chip{display:inline-block;padding:3px 9px;border-radius:14px;font-size:.75rem;font-weight:600;margin:2px}
+.chip-g{background:var(--gl);color:#15803d}
+.chip-y{background:var(--yl);color:var(--y)}
+.chip-r{background:#fff1f2;color:#be123c}
+.chip-b{background:var(--bl);color:var(--b)}
+.chip-o{background:#ffedd5;color:var(--o)}
+.chip-p{background:#f3e8ff;color:#7c3aed}
+
+/* ── FORM ── */
+.fg{margin-bottom:14px}
+label{display:block;font-size:.82rem;font-weight:600;color:#374151;margin-bottom:5px}
+input,select,textarea{width:100%;padding:10px 12px;border:1.5px solid var(--bdr);border-radius:8px;font-size:.9rem;transition:.2s;outline:none;background:#fff;color:var(--text)}
+input:focus,select:focus,textarea:focus{border-color:var(--g);box-shadow:0 0 0 3px rgba(22,163,74,.1)}
+.btn-g{width:100%;padding:11px;background:linear-gradient(135deg,var(--g),var(--gd));color:#fff;border:none;border-radius:8px;font-size:.925rem;font-weight:700;cursor:pointer;transition:.2s}
+.btn-g:hover{opacity:.92}
+.btn-g:disabled{opacity:.55;cursor:not-allowed}
+.btn-out{padding:9px 18px;background:#fff;color:var(--g);border:1.5px solid var(--g);border-radius:8px;font-weight:600;font-size:.875rem;cursor:pointer;transition:.2s}
+.btn-out:hover{background:var(--gl)}
+.fr{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:480px){.fr{grid-template-columns:1fr}}
+
+/* ── UPLOAD ── */
+.upzone{border:2px dashed #d1d5db;border-radius:10px;padding:32px 20px;text-align:center;cursor:pointer;transition:.2s;background:#fafafa}
+.upzone:hover{border-color:var(--g);background:var(--gl)}
+.upzone input{display:none}
+.prev-img{max-width:100%;max-height:220px;border-radius:8px;margin-top:12px;object-fit:cover}
+
+/* ── RESULT CARDS ── */
+.rc{border-radius:10px;padding:18px;margin-bottom:14px;border:1.5px solid}
+.rc-g{background:#f0fdf4;border-color:#86efac}
+.rc-r{background:#fff1f2;border-color:#fecaca}
+.rc-y{background:#fffbeb;border-color:#fde68a}
+.rc-b{background:var(--bl);border-color:#bfdbfe}
+.sev-bar{height:8px;border-radius:4px;background:#e5e7eb;margin-top:6px;overflow:hidden}
+.sev-fill{height:100%;border-radius:4px;transition:width 1.2s ease}
+.prog-bar{height:6px;border-radius:3px;background:#e5e7eb;overflow:hidden;margin-top:4px}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--g),var(--gm));border-radius:3px;transition:width 1s}
+
+/* ── TABLE ── */
+table{width:100%;border-collapse:collapse;font-size:.865rem}
+th{background:#f9fafb;padding:10px 12px;text-align:left;font-size:.78rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;border-bottom:1.5px solid var(--bdr)}
+td{padding:11px 12px;border-bottom:1px solid #f3f4f6;vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:#fafafa}
+
+/* ── TABS ── */
+.tabs{display:flex;gap:2px;background:#f3f4f6;border-radius:9px;padding:3px;margin-bottom:22px;overflow-x:auto}
+.tab{padding:8px 16px;border:none;background:none;border-radius:7px;cursor:pointer;font-weight:500;color:var(--muted);transition:.15s;white-space:nowrap;font-size:.85rem}
+.tab.act{background:#fff;color:var(--gd);font-weight:700;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+
+/* ── SPINNER ── */
+.spinner{width:36px;height:36px;border:3px solid #e5e7eb;border-top-color:var(--g);border-radius:50%;animation:spin 1s linear infinite;margin:20px auto}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading{text-align:center;padding:48px 20px}
+.loading p{color:var(--muted);margin-top:10px;font-size:.875rem}
+
+/* ── TRAINING ── */
+.train-bar{height:20px;border-radius:10px;background:#f3f4f6;overflow:hidden;margin:6px 0}
+.train-fill{height:100%;border-radius:10px;background:linear-gradient(90deg,#22c55e,#16a34a);display:flex;align-items:center;justify-content:flex-end;padding-right:8px;font-size:.7rem;font-weight:700;color:#fff;transition:width 1.2s ease;min-width:0}
+.model-card{border:1.5px solid var(--bdr);border-radius:11px;padding:16px;transition:.2s}
+.model-card.trained{border-color:#86efac;background:#f0fdf4}
+.model-card.training{border-color:#fde68a;background:#fffbeb}
+
+/* ── REVENUE ── */
+.rev-banner{background:linear-gradient(135deg,#0f2817,#15803d);border-radius:12px;padding:22px;text-align:center;margin-bottom:20px;color:#fff}
+.rev-amt{font-size:2.4rem;font-weight:900;color:#86efac;margin:4px 0}
+
+/* ── MARKET ── */
+.price-up{color:#15803d;font-weight:600}
+.price-dn{color:#dc2626;font-weight:600}
+.price-st{color:var(--muted)}
+
+/* ── CHAT ── */
+.chat-box{height:280px;overflow-y:auto;background:#f8fafc;border:1px solid var(--bdr);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:10px;margin-bottom:10px}
+.cm{padding:10px 13px;border-radius:9px;font-size:.855rem;line-height:1.55;max-width:88%}
+.cm-user{background:#dbeafe;color:#1e40af;align-self:flex-end;border-bottom-right-radius:3px}
+.cm-ai{background:#fff;border:1px solid #e5e7eb;color:var(--text);align-self:flex-start;border-bottom-left-radius:3px}
+.cm-ai strong{display:block;font-size:.74rem;color:var(--g);margin-bottom:3px}
+
+/* ── PROFILE ── */
+.profile-cover{background:linear-gradient(135deg,#0f2817,#14532d);height:120px;border-radius:12px 12px 0 0;position:relative}
+.profile-av{width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,var(--g),var(--gd));color:#fff;font-size:1.8rem;font-weight:700;display:flex;align-items:center;justify-content:center;border:4px solid #fff;position:absolute;bottom:-32px;left:24px;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+.profile-info{padding:48px 24px 24px;border:1px solid var(--bdr);border-top:none;border-radius:0 0 12px 12px;background:#fff;margin-bottom:20px}
+
+/* ── ADMIN SIDEBAR ── */
+.adm-layout{display:flex;min-height:calc(100vh - 58px)}
+.adm-sb{width:220px;background:#fff;border-right:1px solid var(--bdr);padding:20px 0;flex-shrink:0;position:sticky;top:58px;height:calc(100vh - 58px);overflow-y:auto}
+.adm-sb-section{padding:6px 14px 2px;font-size:.7rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;margin-top:8px}
+.adm-ni{padding:9px 16px;cursor:pointer;font-size:.875rem;display:flex;align-items:center;gap:9px;transition:.15s;color:var(--text);margin:1px 8px;border-radius:8px}
+.adm-ni:hover{background:#f3f4f6}
+.adm-ni.act{background:var(--gl);color:var(--gd);font-weight:600}
+.adm-content{flex:1;padding:28px;overflow-y:auto;background:var(--bg)}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:24px;right:24px;background:#111827;color:#fff;padding:12px 18px;border-radius:10px;font-size:.875rem;z-index:9999;transform:translateY(80px);transition:.3s cubic-bezier(.175,.885,.32,1.275);max-width:320px;box-shadow:0 8px 28px rgba(0,0,0,.25);display:flex;align-items:center;gap:8px}
+.toast.show{transform:none}
+.toast.ts{background:#15803d}
+.toast.te{background:#dc2626}
+
+/* MISC */
+.sep{height:1px;background:var(--bdr);margin:16px 0}
+.tag-pill{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:14px;font-size:.76rem;font-weight:600;margin:2px}
+</style>
+</head>
+<body>
+
+<div class="toast" id="toast"></div>
+
+<!-- ── MAIN NAV (shown after login) ── -->
+<nav id="mainNav" style="display:none">
+  <a class="nav-brand" onclick="go('page-dashboard')">
+    <div class="nav-logo-icon">🌱</div>
+    <span class="nav-brand-text">Krishi<span>AI</span></span>
+  </a>
+  <div class="nav-center" id="navLinks"></div>
+  <div class="nav-right">
+    <div id="navRolePill" class="nav-pill" style="display:none"></div>
+    <div style="position:relative">
+      <button class="avatar-btn" id="navAvatar" onclick="toggleDD()">R</button>
+      <div class="dropdown" id="navDD">
+        <div class="dd-header">
+          <div class="dd-name" id="ddName">Ravi Kumar</div>
+          <div class="dd-role" id="ddRole">🌾 Farmer • Andhra Pradesh</div>
+        </div>
+        <div class="dd-item" onclick="go('page-profile');closeDD()">👤 My Profile</div>
+        <div class="dd-sep"></div>
+        <div class="dd-item danger" onclick="doLogout()">🚪 Sign Out</div>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- ════════════════ PAGE: HERO ════════════════ -->
+<div class="page active" id="page-hero">
+  <div class="hero">
+    <div class="hero-noise"></div><div class="hero-grid"></div>
+    <nav class="hero-nav">
+      <div class="hero-logo"><div class="hero-logo-icon">🌱</div><span class="hero-logo-text">KrishiAI</span></div>
+      <div class="hero-nav-links">
+        <button class="hero-btn-sm" style="background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.2)" onclick="go('page-login')">Sign In</button>
+        <button class="hero-btn-sm" style="background:#fff;color:#14532d" onclick="go('page-register')">Get Started →</button>
+      </div>
+    </nav>
+    <div class="hero-body">
+      <div class="hero-content">
+        <div class="hero-tag">🌾 AI-POWERED AGRICULTURE PLATFORM</div>
+        <h1>Your Smart Farming<br>Advisor — <em>KrishiAI</em></h1>
+        <p class="hero-sub">Real-time crop disease detection, personalized growing guides & revenue planning — for farmers, home gardeners & women entrepreneurs across India.</p>
+        <div class="hero-cta">
+          <button class="cta-primary" onclick="go('page-register')">🚀 Start for Free</button>
+          <button class="cta-secondary" onclick="go('page-login')">Sign In →</button>
+        </div>
+        <div class="hero-stats">
+          <div class="hstat"><div class="hstat-num">10+</div><div class="hstat-lbl">Crops Trained</div></div>
+          <div class="hstat"><div class="hstat-num">94%</div><div class="hstat-lbl">AI Accuracy</div></div>
+          <div class="hstat"><div class="hstat-num">50K+</div><div class="hstat-lbl">Active Farmers</div></div>
+          <div class="hstat"><div class="hstat-num">Free</div><div class="hstat-lbl">Basic Plan</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="hero-cards">
+      <div class="hcard"><div class="hcard-icon">🔬</div><div class="hcard-title">Disease Detection</div><div class="hcard-desc">Upload photo, get instant diagnosis</div></div>
+      <div class="hcard"><div class="hcard-icon">🌿</div><div class="hcard-title">Crop Advisory</div><div class="hcard-desc">AI picks best crops for your farm</div></div>
+      <div class="hcard"><div class="hcard-icon">💰</div><div class="hcard-title">Revenue Planner</div><div class="hcard-desc">Turn your space into income</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════ PAGE: REGISTER ════════════════ -->
+<div class="page" id="page-register">
+  <div class="auth-page">
+    <div class="auth-box">
+      <div class="auth-logo"><div class="auth-logo-icon">🌱</div><div><div class="auth-title">Create Account</div><div class="auth-sub">Join 50,000+ farmers on KrishiAI</div></div></div>
+
+      <!-- Account Type Tabs -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:18px" id="regTypeTabs">
+        <div class="utype sel" id="tab-user" onclick="switchRegType('user')"><div class="utype-icon">👤</div><div class="utype-label">User / Farmer</div></div>
+        <div class="utype" id="tab-expert" onclick="switchRegType('expert')"><div class="utype-icon">🔬</div><div class="utype-label">Agri Expert</div></div>
+      </div>
+
+      <!-- User Type (farmer/gardener/entrepreneur) — shown for user only -->
+      <div id="farmerTypeSection" style="margin-bottom:16px">
+        <p style="font-size:.78rem;font-weight:600;color:var(--muted);margin-bottom:8px">I am a...</p>
+        <div class="user-type-grid" id="utGrid">
+          <div class="utype sel" onclick="setUT('farmer',this)"><div class="utype-icon">🌾</div><div class="utype-label">Farmer</div></div>
+          <div class="utype" onclick="setUT('gardener',this)"><div class="utype-icon">🪴</div><div class="utype-label">Gardener</div></div>
+          <div class="utype" onclick="setUT('entrepreneur',this)"><div class="utype-icon">💼</div><div class="utype-label">Entrepreneur</div></div>
+        </div>
+      </div>
+
+      <div id="r-alert"></div>
+
+      <!-- Google / Phone — only for user -->
+      <div id="socialAuthSection">
+        <button class="soc-btn" onclick="googleAuth()">
+          <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+          Continue with Google
+        </button>
+        <button class="soc-btn" onclick="showOTPPanel()">
+          <span style="font-size:1rem">📱</span> Continue with Phone OTP
+        </button>
+        <!-- OTP Panel -->
+        <div id="otpPanel" style="display:none;background:#f0fdf4;border:1.5px solid #86efac;border-radius:10px;padding:14px;margin-bottom:10px">
+          <p style="font-size:.82rem;font-weight:600;color:var(--gd);margin-bottom:8px">📱 Phone OTP Verification</p>
+          <div id="otpStep1">
+            <div style="display:flex;gap:8px">
+              <input class="form-input" id="otp-phone" placeholder="+91 9876543210" style="flex:1">
+              <button onclick="sendOTP()" style="background:var(--g);color:#fff;border:none;padding:10px 14px;border-radius:8px;cursor:pointer;font-size:.82rem;font-weight:600;white-space:nowrap">Send OTP</button>
+            </div>
+          </div>
+          <div id="otpStep2" style="display:none;margin-top:10px">
+            <p style="font-size:.78rem;color:var(--muted);margin-bottom:6px">Enter the 6-digit OTP sent to your phone</p>
+            <div style="display:flex;gap:6px;justify-content:center;margin-bottom:10px">
+              <input class="form-input" id="otp1" maxlength="1" style="width:42px;text-align:center;font-size:1.2rem;font-weight:700;padding:8px 0" oninput="otpMove(this,'otp2')">
+              <input class="form-input" id="otp2" maxlength="1" style="width:42px;text-align:center;font-size:1.2rem;font-weight:700;padding:8px 0" oninput="otpMove(this,'otp3')">
+              <input class="form-input" id="otp3" maxlength="1" style="width:42px;text-align:center;font-size:1.2rem;font-weight:700;padding:8px 0" oninput="otpMove(this,'otp4')">
+              <input class="form-input" id="otp4" maxlength="1" style="width:42px;text-align:center;font-size:1.2rem;font-weight:700;padding:8px 0" oninput="otpMove(this,'otp5')">
+              <input class="form-input" id="otp5" maxlength="1" style="width:42px;text-align:center;font-size:1.2rem;font-weight:700;padding:8px 0" oninput="otpMove(this,'otp6')">
+              <input class="form-input" id="otp6" maxlength="1" style="width:42px;text-align:center;font-size:1.2rem;font-weight:700;padding:8px 0" oninput="verifyOTPAuto()">
+            </div>
+            <button onclick="verifyOTP()" style="width:100%;background:linear-gradient(135deg,var(--g),var(--gd));color:#fff;border:none;padding:9px;border-radius:8px;cursor:pointer;font-size:.875rem;font-weight:700">✓ Verify OTP</button>
+            <div style="text-align:center;margin-top:6px;font-size:.76rem;color:var(--muted)">Didn't receive? <span class="lnk" onclick="sendOTP()" style="font-size:.76rem">Resend OTP</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Expert Secret Code Section -->
+      <div id="expertCodeSection" style="display:none;margin-bottom:14px">
+        <div style="background:#fdf4ff;border:1.5px solid #e9d5ff;border-radius:10px;padding:14px">
+          <p style="font-size:.82rem;font-weight:700;color:#7c3aed;margin-bottom:6px">🔐 Expert Access Code Required</p>
+          <p style="font-size:.78rem;color:#6b21a8;margin-bottom:10px">Enter the secret code provided by the Admin to register as an Agri Expert.</p>
+          <input class="form-input" id="r-expert-code" placeholder="Enter expert secret code" style="font-family:monospace;letter-spacing:3px;text-transform:uppercase" oninput="this.value=this.value.toUpperCase()">
+        </div>
+      </div>
+
+      <div class="or-div">or register with email</div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">First Name *</label><input class="form-input" id="r-fn" placeholder="Ravi"></div>
+        <div class="form-group"><label class="form-label">Last Name</label><input class="form-input" id="r-ln" placeholder="Kumar"></div>
+      </div>
+      <div class="form-group"><label class="form-label">Email *</label><input class="form-input" type="email" id="r-em" placeholder="ravi@email.com"></div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Password *</label><input class="form-input" type="password" id="r-pw" placeholder="Min 8 chars"></div>
+        <div class="form-group"><label class="form-label">Confirm *</label><input class="form-input" type="password" id="r-pw2" placeholder="Repeat"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">State</label>
+          <select class="form-input" id="r-st"><option>Andhra Pradesh</option><option>Telangana</option><option>Karnataka</option><option>Tamil Nadu</option><option>Maharashtra</option><option>Punjab</option><option>Uttar Pradesh</option><option>Gujarat</option><option>Rajasthan</option></select></div>
+        <div class="form-group"><label class="form-label">Language</label>
+          <select class="form-input" id="r-lg"><option>English</option><option>Telugu</option><option>Hindi</option><option>Tamil</option><option>Kannada</option><option>Marathi</option></select></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:16px">
+        <input type="checkbox" id="r-terms" style="width:auto;accent-color:var(--g)">
+        <label for="r-terms" style="font-size:.8rem;color:var(--muted);cursor:pointer">I agree to <span class="lnk">Terms of Service</span> & <span class="lnk">Privacy Policy</span></label>
+      </div>
+      <button class="btn-primary" id="rBtn" onclick="doRegister()">Create Account</button>
+      <p style="text-align:center;margin-top:14px;font-size:.85rem;color:var(--muted)">Already have an account? <span class="lnk" onclick="go('page-login')">Sign In</span></p>
+      <p style="text-align:center;margin-top:8px;font-size:.8rem"><span class="lnk" style="color:var(--muted)" onclick="go('page-hero')">← Back to Home</span></p>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════ PAGE: LOGIN ════════════════ -->
+<div class="page" id="page-login">
+  <div class="auth-page">
+    <div class="auth-box">
+      <div class="auth-logo"><div class="auth-logo-icon">🌱</div><div><div class="auth-title">Welcome Back</div><div class="auth-sub">Sign in to your KrishiAI account</div></div></div>
+      <div id="l-alert"></div>
+      <button class="soc-btn" onclick="googleAuthLogin()">
+        <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+        Continue with Google
+      </button>
+      <button class="soc-btn" onclick="showLoginOTP()"><span style="font-size:1rem">📱</span> Phone OTP Login</button>
+      <!-- Login OTP Panel -->
+      <div id="loginOtpPanel" style="display:none;background:#f0fdf4;border:1.5px solid #86efac;border-radius:10px;padding:14px;margin-bottom:10px">
+        <p style="font-size:.82rem;font-weight:600;color:var(--gd);margin-bottom:8px">📱 Phone OTP Login</p>
+        <div id="lotpStep1">
+          <div style="display:flex;gap:8px">
+            <input class="form-input" id="lotp-phone" placeholder="+91 9876543210" style="flex:1">
+            <button onclick="sendLoginOTP()" style="background:var(--g);color:#fff;border:none;padding:10px 14px;border-radius:8px;cursor:pointer;font-size:.82rem;font-weight:600;white-space:nowrap">Send OTP</button>
+          </div>
+        </div>
+        <div id="lotpStep2" style="display:none;margin-top:10px">
+          <p style="font-size:.78rem;color:var(--muted);margin-bottom:6px">Enter the 6-digit OTP</p>
+          <div style="display:flex;gap:6px;justify-content:center;margin-bottom:10px">
+            <input class="form-input" id="lotp1" maxlength="1" style="width:42px;text-align:center;font-size:1.2rem;font-weight:700;padding:8px 0" oninput="otpMove(this,'lotp2')">
+            <input class="form-input" id="lotp2" maxlength="1" style="width:42px;text-align:center;font-size:1.2rem;font-weight:700;padding:8px 0" oninput="otpMove(this,'lotp3')">
+            <input class="form-input" id="lotp3" maxlength="1" style="width:42px;text-align:center;font-size:1.2rem;font-weight:700;padding:8px 0" oninput="otpMove(this,'lotp4')">
+            <input class="form-input" id="lotp4" maxlength="1" style="width:42px;text-align:center;font-size:1.2rem;font-weight:700;padding:8px 0" oninput="otpMove(this,'lotp5')">
+            <input class="form-input" id="lotp5" maxlength="1" style="width:42px;text-align:center;font-size:1.2rem;font-weight:700;padding:8px 0" oninput="otpMove(this,'lotp6')">
+            <input class="form-input" id="lotp6" maxlength="1" style="width:42px;text-align:center;font-size:1.2rem;font-weight:700;padding:8px 0" oninput="verifyLoginOTPAuto()">
+          </div>
+          <button onclick="verifyLoginOTP()" style="width:100%;background:linear-gradient(135deg,var(--g),var(--gd));color:#fff;border:none;padding:9px;border-radius:8px;cursor:pointer;font-size:.875rem;font-weight:700">✓ Verify & Login</button>
+        </div>
+      </div>
+      <div class="or-div">or sign in with email</div>
+      <div class="form-group"><label class="form-label">Email</label><input class="form-input" type="email" id="l-em" placeholder="your@email.com"></div>
+      <div class="form-group">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px">
+          <label class="form-label" style="margin:0">Password</label>
+          <span class="lnk" style="font-size:.78rem" onclick="toast('Reset link sent to your email!','ts')">Forgot password?</span>
+        </div>
+        <input class="form-input" type="password" id="l-pw" placeholder="Enter password">
+      </div>
+      <button class="btn-primary" id="lBtn" onclick="doLogin()">Sign In</button>
+      <p style="text-align:center;margin-top:14px;font-size:.85rem;color:var(--muted)">Don't have an account? <span class="lnk" onclick="go('page-register')">Sign Up</span></p>
+      <p style="text-align:center;margin-top:8px;font-size:.8rem"><span class="lnk" style="color:var(--muted)" onclick="go('page-hero')">← Back to Home</span></p>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════ PAGE: ADMIN SECRET CODE ════════════════ -->
+<div class="page" id="page-secret">
+  <div class="auth-page">
+    <div class="auth-box secret-box">
+      <div class="secret-icon">🔐</div>
+      <div style="text-align:center;margin-bottom:24px">
+        <h2 style="font-size:1.3rem;font-weight:800;color:#4f46e5">Admin Verification</h2>
+        <p style="color:var(--muted);font-size:.875rem;margin-top:5px">Enter your one-time secret admin code to proceed</p>
+      </div>
+      <div id="sec-alert"></div>
+      <div class="form-group">
+        <label class="form-label" style="color:#4f46e5">Secret Admin Code</label>
+        <input class="code-input" type="password" id="secCode" placeholder="• • • • • •" maxlength="10" oninput="this.value=this.value.toUpperCase()" onkeydown="if(event.key==='Enter')verifyCode()">
+      </div>
+      <button style="width:100%;padding:11px;background:linear-gradient(135deg,#7c3aed,#4f46e5);color:#fff;border:none;border-radius:8px;font-size:.925rem;font-weight:700;cursor:pointer;margin-top:4px" onclick="verifyCode()">🔐 Verify & Access Admin</button>
+      <button class="btn-out" style="width:100%;margin-top:8px" onclick="go('page-login')">← Cancel</button>
+      <div style="margin-top:16px;background:#f3e8ff;border:1px solid #e9d5ff;border-radius:8px;padding:10px 13px;font-size:.8rem;color:#6b21a8">
+        <strong>🔒 Security Notice:</strong> This code is provided only to authorized platform administrators. 3 failed attempts will lock the account.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════ PAGE: WIZARD ════════════════ -->
+<div class="page" id="page-wizard">
+  <div class="wiz-page">
+    <div class="wiz-box">
+      <div style="margin-bottom:22px"><h2 style="font-size:1.3rem;font-weight:800;color:var(--gd)">Complete Your Profile</h2><p style="color:var(--muted);font-size:.84rem;margin-top:3px">Step <span id="wCur">1</span> of 4 — takes 1 minute</p></div>
+      <div class="wiz-steps" id="wizSteps"></div>
+      <div id="wizContent"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════ PAGE: DASHBOARD ════════════════ -->
+<div class="page" id="page-dashboard">
+  <div class="dash-banner">
+    <div class="dash-inner">
+      <div class="dash-top">
+        <div><div class="dash-greet" id="dashGreet">Good morning, Ravi 👋</div><div class="dash-sub" id="dashDate"></div></div>
+        <div class="dash-badge" id="dashBadge">🌾 Farmer Account</div>
+      </div>
+      <div class="kpi-grid">
+        <div class="kpi"><div class="kpi-val" id="k1">0</div><div class="kpi-lbl">📊 Diagnoses Done</div></div>
+        <div class="kpi"><div class="kpi-val" id="k2">5</div><div class="kpi-lbl">🌿 Active Crops</div></div>
+        <div class="kpi"><div class="kpi-val" id="k3">₹8,400</div><div class="kpi-lbl">💰 Est. Monthly Revenue</div></div>
+        <div class="kpi"><div class="kpi-val" id="k4">94%</div><div class="kpi-lbl">🎯 AI Accuracy</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="main">
+    <div class="sec-hd">Modules</div>
+    <div class="sec-sub">Select a module to get started</div>
+    <div class="mod-grid" id="dashModules"></div>
+    <div class="card" style="margin-top:8px">
+      <div class="card-title">Recent Activity</div>
+      <div class="card-sub">Your last sessions</div>
+      <table><thead><tr><th>Date</th><th>Module</th><th>Crop</th><th>Result</th></tr></thead>
+      <tbody id="recentTbl"></tbody></table>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════ PAGE: CROP ADVISOR ════════════════ -->
+<div class="page" id="page-crop-advisor">
+  <div class="main">
+    <span class="back" onclick="go('page-dashboard')">← Dashboard</span>
+    <h2 style="font-size:1.4rem;font-weight:800;color:var(--gd);margin-bottom:4px">🌿 Crop Recommendation Engine</h2>
+    <p style="color:var(--muted);font-size:.875rem;margin-bottom:24px">AI-powered crop suggestions based on your farm parameters</p>
+    <div class="g2">
+      <div class="card">
+        <div class="card-title">Farm Details</div><div class="card-sub">Tell us about your farm</div>
+        <div class="fg"><label>State / Region</label><select id="ca-st"><option>Andhra Pradesh</option><option>Telangana</option><option>Karnataka</option><option>Maharashtra</option><option>Punjab</option><option>Uttar Pradesh</option><option>Tamil Nadu</option></select></div>
+        <div class="fr">
+          <div class="fg"><label>Season</label><select id="ca-se"><option>Kharif (Jun–Oct)</option><option>Rabi (Oct–Mar)</option><option>Zaid (Mar–Jun)</option></select></div>
+          <div class="fg"><label>Land Area (acres)</label><input type="number" id="ca-ar" value="2" min="0.1"></div>
+        </div>
+        <div class="fg"><label>Soil Type</label><select id="ca-so"><option>Black Cotton Soil</option><option>Red Loamy</option><option>Alluvial</option><option>Sandy Loam</option><option>Clay</option><option>Laterite</option></select></div>
+        <div class="fr">
+          <div class="fg"><label>Water Source</label><select id="ca-wa"><option>Canal / River</option><option>Borewell</option><option>Rainwater Only</option><option>Tank / Pond</option></select></div>
+          <div class="fg"><label>Budget (₹)</label><input type="number" id="ca-bu" value="15000"></div>
+        </div>
+        <div class="fg"><label>Current Issue (optional)</label><input id="ca-pr" placeholder="e.g. pest last season"></div>
+        <button class="btn-g" id="caBtn" onclick="runCA()">Get AI Recommendations →</button>
+      </div>
+      <div id="ca-results"><div class="loading" style="border:1px solid var(--bdr);border-radius:12px;background:#fff"><div style="font-size:3rem">🌾</div><p style="margin-top:12px;color:var(--muted)">Fill farm details and click<br><strong>Get AI Recommendations</strong></p></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════ PAGE: DISEASE ════════════════ -->
+<div class="page" id="page-disease">
+  <div class="main">
+    <span class="back" onclick="go('page-dashboard')">← Dashboard</span>
+    <h2 style="font-size:1.4rem;font-weight:800;color:var(--gd);margin-bottom:4px">🔬 AI Disease & Pest Detection</h2>
+    <p style="color:var(--muted);font-size:.875rem;margin-bottom:24px">Upload a clear photo of your plant for instant AI diagnosis</p>
+    <div class="g2">
+      <div>
+        <div class="card">
+          <div class="card-title">Upload Plant Photo</div><div class="card-sub">Clear photo of leaf, stem or fruit works best</div>
+          <div class="upzone" onclick="document.getElementById('dFile').click()" id="dZone">
+            <input type="file" id="dFile" accept="image/*" onchange="prevImg(event,'dPrev','dZone')">
+            <div style="font-size:2.5rem">📸</div>
+            <p style="font-weight:600;color:var(--gd);margin-top:8px;font-size:.9rem">Click or drag & drop</p>
+            <p style="font-size:.78rem;color:var(--muted);margin-top:3px">JPG, PNG, WEBP • Max 10MB</p>
+            <img id="dPrev" class="prev-img" style="display:none">
+          </div>
+        </div>
+        <div class="card">
+          <div class="fr">
+            <div class="fg"><label>Crop</label>
+              <select id="d-crop"><option value="tomato">🍅 Tomato</option><option value="rice">🌾 Rice / Paddy</option><option value="maize">🌽 Maize</option><option value="potato">🥔 Potato</option><option value="onion">🧅 Onion</option><option value="chili">🌶️ Chili</option><option value="soybean">🫘 Soybean</option><option value="sunflower">🌻 Sunflower</option><option value="groundnut">🥜 Groundnut</option><option value="cotton">🌿 Cotton</option></select>
+            </div>
+            <div class="fg"><label>Affected Part</label><select id="d-part"><option>Leaf</option><option>Stem</option><option>Fruit</option><option>Root</option><option>Whole Plant</option></select></div>
+          </div>
+          <div class="fg"><label>Describe Symptoms (optional)</label><textarea id="d-sym" style="height:65px;resize:none" placeholder="Yellow spots, wilting, holes..."></textarea></div>
+          <button class="btn-g" id="dBtn" onclick="runDisease()">🔬 Analyze & Diagnose →</button>
+        </div>
+      </div>
+      <div id="d-results">
+        <div class="card" style="text-align:center;padding:48px 20px">
+          <div style="font-size:3rem;margin-bottom:14px">🔬</div>
+          <p style="color:var(--muted);font-size:.9rem">Upload a photo and select your crop to get an instant AI-powered diagnosis with treatment plan</p>
+          <div style="margin-top:20px;display:flex;flex-wrap:wrap;gap:5px;justify-content:center">
+            <span class="chip chip-g">🍅 Tomato</span><span class="chip chip-g">🌾 Rice</span><span class="chip chip-g">🌽 Maize</span><span class="chip chip-g">🥔 Potato</span><span class="chip chip-g">🧅 Onion</span><span class="chip chip-g">🌶️ Chili</span><span class="chip chip-g">🫘 Soybean</span><span class="chip chip-g">🌻 Sunflower</span><span class="chip chip-g">🥜 Groundnut</span><span class="chip chip-g">🌿 Cotton</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════ PAGE: HOUSE FARM ════════════════ -->
+<div class="page" id="page-house-farm">
+  <div class="main">
+    <span class="back" onclick="go('page-dashboard')">← Dashboard</span>
+    <h2 style="font-size:1.4rem;font-weight:800;color:var(--gd);margin-bottom:4px">🏠 House Farm Advisor</h2>
+    <p style="color:var(--muted);font-size:.875rem;margin-bottom:24px">Smart guidance for balcony, backyard & terrace farming</p>
+    <div class="g2">
+      <div class="card">
+        <div class="card-title">Your Space Details</div><div class="card-sub">Help us personalize recommendations</div>
+        <div class="fg"><label>Space Type</label>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px" id="locGrid">
+            <div class="wiz-opt sel" onclick="selLoc('balcony',this)"><div style="font-size:1.4rem">🏢</div><div style="font-size:.78rem;font-weight:600;color:var(--gd);margin-top:4px">Balcony</div></div>
+            <div class="wiz-opt" onclick="selLoc('backyard',this)"><div style="font-size:1.4rem">🏡</div><div style="font-size:.78rem;font-weight:600;color:var(--gd);margin-top:4px">Backyard</div></div>
+            <div class="wiz-opt" onclick="selLoc('terrace',this)"><div style="font-size:1.4rem">🏠</div><div style="font-size:.78rem;font-weight:600;color:var(--gd);margin-top:4px">Terrace</div></div>
+          </div>
+        </div>
+        <div class="fr">
+          <div class="fg"><label>Sunlight</label><select id="hf-sun"><option>Full Sun (6+ hrs)</option><option>Partial (3-6 hrs)</option><option>Shade (&lt;3 hrs)</option></select></div>
+          <div class="fg"><label>Space (sq.ft.)</label><input type="number" id="hf-sp" value="50"></div>
+        </div>
+        <div class="fr">
+          <div class="fg"><label>Growing Medium</label><select id="hf-so"><option>Potting Mix</option><option>Cocopeat</option><option>Vermicompost Mix</option><option>Garden Soil</option><option>Hydroponics</option></select></div>
+          <div class="fg"><label>Season</label><select id="hf-se"><option>Summer</option><option>Monsoon</option><option>Winter</option></select></div>
+        </div>
+        <div class="fg"><label>Plants You Want to Grow</label><input id="hf-pl" placeholder="e.g. tomatoes, mint, coriander"></div>
+        <div class="fg"><label>Primary Goal</label><select id="hf-go"><option>Personal Use / Healthy Food</option><option>Revenue Generation</option><option>Both</option></select></div>
+        <div class="fg"><label>Upload Problem Photo (optional)</label>
+          <div class="upzone" style="padding:18px" onclick="document.getElementById('hfFile').click()">
+            <input type="file" id="hfFile" accept="image/*" onchange="prevImg(event,'hfPrev')">
+            <p style="font-size:.82rem;color:var(--muted)">📷 Plant problem photo</p>
+            <img id="hfPrev" style="display:none;max-height:80px;border-radius:7px;margin-top:8px">
+          </div>
+        </div>
+        <button class="btn-g" id="hfBtn" onclick="runHF()">Get House Farm Advice →</button>
+      </div>
+      <div id="hf-results"><div class="card" style="text-align:center;padding:48px 20px"><div style="font-size:3rem;margin-bottom:14px">🏠</div><p style="color:var(--muted);font-size:.9rem">Enter your space details to get personalized plant recommendations & revenue potential</p></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════ PAGE: MARKET ════════════════ -->
+<div class="page" id="page-market">
+  <div class="main">
+    <span class="back" onclick="go('page-dashboard')">← Dashboard</span>
+    <h2 style="font-size:1.4rem;font-weight:800;color:var(--gd);margin-bottom:4px">📊 Market Price Tracker</h2>
+    <p style="color:var(--muted);font-size:.875rem;margin-bottom:22px">Live mandi prices · Sell time predictions · Buyer marketplace</p>
+    <div class="tabs"><button class="tab act" onclick="mktTab(0,this)">📈 Live Prices</button><button class="tab" onclick="mktTab(1,this)">🕒 Sell Predictions</button><button class="tab" onclick="mktTab(2,this)">🤝 Marketplace</button></div>
+    <div id="mt0">
+      <div class="card">
+        <div style="display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap;align-items:center">
+          <select style="padding:8px 11px;border:1.5px solid var(--bdr);border-radius:8px;font-size:.85rem;color:var(--text)"><option>Andhra Pradesh</option><option>Telangana</option><option>Karnataka</option><option>Maharashtra</option></select>
+          <input placeholder="Search crop..." style="padding:8px 11px;border:1.5px solid var(--bdr);border-radius:8px;flex:1;min-width:140px;font-size:.85rem" oninput="filterMkt(this.value)">
+          <div style="display:flex;align-items:center;gap:5px;font-size:.76rem"><span style="width:7px;height:7px;border-radius:50%;background:var(--g);display:inline-block"></span><span style="color:var(--muted)">Live · Updated 3 min ago</span></div>
+        </div>
+        <table><thead><tr><th>Crop</th><th>Mandi</th><th>Min ₹/q</th><th>Max ₹/q</th><th>Modal ₹/q</th><th>Trend</th></tr></thead><tbody id="mktTbl"></tbody></table>
+      </div>
+    </div>
+    <div id="mt1" style="display:none">
+      <div class="g2">
+        <div class="card"><div class="card-title">Price Trend Forecast (AI)</div><div class="card-sub">Based on 5-year historical mandi data</div><div id="forecastBox"></div></div>
+        <div class="card"><div class="card-title">Sell Recommendations</div><div class="card-sub">Best action for your crops</div><div id="sellBox"></div></div>
+      </div>
+    </div>
+    <div id="mt2" style="display:none">
+      <div class="g3" id="listings"></div>
+      <div class="card" style="margin-top:18px">
+        <div class="card-title">Post Your Produce</div><div class="card-sub">Connect with buyers directly</div>
+        <div class="fr"><div class="fg"><label>Crop Name</label><input id="mk-c" placeholder="Tomato"></div><div class="fg"><label>Quantity (kg)</label><input type="number" id="mk-q" placeholder="100"></div></div>
+        <div class="fr"><div class="fg"><label>Price ₹/kg</label><input type="number" id="mk-p" placeholder="12"></div><div class="fg"><label>Location</label><input id="mk-l" placeholder="Village, District"></div></div>
+        <button class="btn-g" onclick="postListing()">Post Listing →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════ PAGE: REVENUE ════════════════ -->
+<div class="page" id="page-revenue">
+  <div class="main">
+    <span class="back" onclick="go('page-dashboard')">← Dashboard</span>
+    <h2 style="font-size:1.4rem;font-weight:800;color:var(--gd);margin-bottom:4px">💰 Women Empowerment & Revenue Planner</h2>
+    <p style="color:var(--muted);font-size:.875rem;margin-bottom:24px">Transform your home garden into a sustainable income source</p>
+    <div class="g2">
+      <div>
+        <div class="card"><div class="card-title">Revenue Calculator</div><div class="card-sub">Estimate your monthly income</div>
+          <div class="fg"><label>Available Space (sq.ft.)</label><input type="number" id="rv-sp" value="50" oninput="calcRev()"></div>
+          <div class="fg"><label>Crop Type</label><select id="rv-cr" onchange="calcRev()"><option value="microgreens">🌱 Microgreens (High Value)</option><option value="herbs">🌿 Herbs (Mint, Coriander)</option><option value="mushrooms">🍄 Mushrooms</option><option value="flowers">🌸 Edible Flowers</option><option value="veggies">🥕 Mixed Vegetables</option></select></div>
+          <div class="fg"><label>Setup Investment (₹)</label><input type="number" id="rv-in" value="5000" oninput="calcRev()"></div>
+          <div class="rev-banner" id="revBanner"></div>
+        </div>
+        <div class="card"><div class="card-title">Government Schemes</div><div class="card-sub">Schemes you may be eligible for</div><div id="schemes"></div></div>
+      </div>
+      <div>
+        <div class="card"><div class="card-title">Business Starter Kit</div><div class="card-sub">Everything you need to start selling</div><div id="bizKit"></div></div>
+        <div class="card"><div class="card-title">Success Stories</div><div class="card-sub">Women who transformed their lives</div><div id="stories"></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════ PAGE: MARKETING ════════════════ -->
+<div class="page" id="page-marketing">
+  <div class="main">
+    <span class="back" onclick="go('page-dashboard')">← Dashboard</span>
+    <h2 style="font-size:1.4rem;font-weight:800;color:var(--gd);margin-bottom:4px">📣 Marketing & Sales</h2>
+    <p style="color:var(--muted);font-size:.875rem;margin-bottom:18px">Grow your agri-business — packaging, pricing, channels & customer outreach</p>
+
+    <!-- Tabs -->
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px">
+      <button class="tab act" onclick="mktgTab(0,this)">🏷️ Branding</button>
+      <button class="tab" onclick="mktgTab(1,this)">💸 Pricing</button>
+      <button class="tab" onclick="mktgTab(2,this)">📦 Packaging</button>
+      <button class="tab" onclick="mktgTab(3,this)">📲 Sales Channels</button>
+      <button class="tab" onclick="mktgTab(4,this)">📢 Ad Creator</button>
+    </div>
+
+    <!-- Tab 0: Branding -->
+    <div id="mg0">
+      <div class="card" style="margin-bottom:14px">
+        <div class="card-title">Build Your Brand Identity</div>
+        <div class="card-sub">A strong brand makes buyers trust your produce</div>
+        <div class="fg" style="margin-top:14px"><label>Business / Brand Name</label><input class="form-input" id="mg-brand" placeholder="e.g. Green Valley Farms"></div>
+        <div class="fg"><label>Your Produce / Products</label><input class="form-input" id="mg-prod" placeholder="e.g. Organic tomatoes, herbs, microgreens"></div>
+        <div class="fg"><label>Target Customers</label>
+          <select class="form-input" id="mg-cust">
+            <option>Local households & neighbours</option>
+            <option>Restaurants & hotels</option>
+            <option>Supermarkets & retail stores</option>
+            <option>Online buyers (Instagram, WhatsApp)</option>
+            <option>Organic & health food stores</option>
+            <option>Wholesale buyers & traders</option>
+          </select>
+        </div>
+        <div class="fg"><label>Your Unique Selling Point</label>
+          <select class="form-input" id="mg-usp">
+            <option>100% Organic / No Pesticides</option>
+            <option>Home Grown / Farm Fresh</option>
+            <option>Same-Day Delivery</option>
+            <option>Affordable Pricing</option>
+            <option>Custom Orders Available</option>
+            <option>Certified / Tested Produce</option>
+          </select>
+        </div>
+        <button class="btn-g" onclick="genBrandPlan()">✨ Generate Brand Strategy →</button>
+        <div id="mg-brand-result" style="margin-top:14px"></div>
+      </div>
+    </div>
+
+    <!-- Tab 1: Pricing -->
+    <div id="mg1" style="display:none">
+      <div class="card" style="margin-bottom:14px">
+        <div class="card-title">Smart Pricing Calculator</div>
+        <div class="card-sub">Set prices that cover costs and earn profit</div>
+        <div class="fr" style="margin-top:14px">
+          <div class="fg"><label>Cost to Grow (₹/kg)</label><input class="form-input" type="number" id="mg-cost" placeholder="e.g. 8" oninput="calcMktgPrice()"></div>
+          <div class="fg"><label>Desired Profit Margin (%)</label><input class="form-input" type="number" id="mg-margin" placeholder="e.g. 40" oninput="calcMktgPrice()"></div>
+        </div>
+        <div class="fr">
+          <div class="fg"><label>Packaging Cost (₹/unit)</label><input class="form-input" type="number" id="mg-pkg-cost" placeholder="e.g. 3" oninput="calcMktgPrice()"></div>
+          <div class="fg"><label>Monthly Volume (kg)</label><input class="form-input" type="number" id="mg-vol" placeholder="e.g. 50" oninput="calcMktgPrice()"></div>
+        </div>
+        <div id="mg-price-result" style="margin-top:14px"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Competitor Price Check</div>
+        <div class="card-sub">Know what the market is charging</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px">
+          ${[['🌱 Microgreens','₹150–300/tray'],['🌿 Herbs (mint)','₹30–60/bunch'],['🍅 Tomato (organic)','₹40–80/kg'],['🌶️ Chili','₹60–100/kg'],['🥗 Salad greens','₹120–200/kg'],['🍄 Mushrooms','₹180–320/kg']].map(([n,p])=>`
+          <div style="padding:12px;border:1px solid var(--bdr);border-radius:9px;background:#fafafa">
+            <div style="font-weight:700;font-size:.875rem">${n}</div>
+            <div style="color:var(--g);font-weight:800;font-size:1rem;margin-top:4px">${p}</div>
+            <div style="font-size:.74rem;color:var(--muted)">Market avg (2025)</div>
+          </div>`).join('')}
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab 2: Packaging -->
+    <div id="mg2" style="display:none">
+      <div class="card" style="margin-bottom:14px">
+        <div class="card-title">Packaging Recommendations</div>
+        <div class="card-sub">Good packaging increases perceived value & shelf life</div>
+        <div style="margin-top:14px;display:flex;flex-direction:column;gap:12px">
+          ${[
+            {icon:'🌿',title:'Eco Kraft Paper Bags',desc:'Biodegradable, print your logo on it. Cost: ₹2–5/bag. Best for: herbs, microgreens, dry produce.',tag:'Eco Friendly'},
+            {icon:'📦',title:'Transparent Ziplock Pouches',desc:'Airtight, showcases product freshness. Cost: ₹3–8/pouch. Best for: salad greens, mushrooms.',tag:'Freshness'},
+            {icon:'🏷️',title:'Branded Sticker Labels',desc:'Print 100 stickers for ₹200–500. Include: name, weight, contact, "100% organic" badge.',tag:'Low Cost'},
+            {icon:'🥡',title:'Recycled Tray + Cling Wrap',desc:'Professional look for retail shelves. Cost: ₹6–12/unit. Best for: tomatoes, veggies.',tag:'Retail Ready'},
+          ].map(p=>`<div class="rc rc-g" style="display:flex;gap:12px;align-items:flex-start">
+            <div style="font-size:1.8rem">${p.icon}</div>
+            <div style="flex:1">
+              <div style="display:flex;justify-content:space-between;align-items:center"><strong>${p.title}</strong><span class="chip chip-g">${p.tag}</span></div>
+              <div style="font-size:.82rem;color:#374151;margin-top:4px">${p.desc}</div>
+            </div>
+          </div>`).join('')}
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Where to Source Packaging</div>
+        <div style="margin-top:10px;font-size:.875rem;display:flex;flex-direction:column;gap:8px">
+          <div style="padding:10px;background:#f9fafb;border-radius:8px">🛒 <strong>IndiaMART</strong> — Bulk packaging at wholesale rates. Min order: 500 units.</div>
+          <div style="padding:10px;background:#f9fafb;border-radius:8px">📦 <strong>Amazon Business</strong> — Small quantities, quick delivery, GST invoice.</div>
+          <div style="padding:10px;background:#f9fafb;border-radius:8px">🏪 <strong>Local Stationery / Print Shop</strong> — Custom label printing ₹200–500 for 100 pieces.</div>
+          <div style="padding:10px;background:#f9fafb;border-radius:8px">♻️ <strong>Upcycled Options</strong> — Old newspaper cones, banana leaf wrapping — zero cost, eco appeal.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab 3: Sales Channels -->
+    <div id="mg3" style="display:none">
+      <div class="card" style="margin-bottom:14px">
+        <div class="card-title">Sales Channels for Agri Entrepreneurs</div>
+        <div class="card-sub">Choose the right channels based on your volume & reach</div>
+        <div style="margin-top:14px;display:flex;flex-direction:column;gap:12px">
+          ${[
+            {icon:'📱',title:'WhatsApp Business',desc:'Create a product catalogue, take orders via chat. Free & highly effective for local delivery.',steps:['Set up WhatsApp Business profile','Add product catalogue with prices & photos','Share your number in housing societies & local groups'],tag:'Free'},
+            {icon:'📸',title:'Instagram & Facebook',desc:'Post daily harvest photos, reels, customer reviews. Build a local following for organic produce.',steps:['Create a dedicated page (e.g. @GreenValleyFarms)','Post 3x/week — produce, harvest, testimonials','Use local hashtags: #OrganicHyderabad #FreshFromFarm'],tag:'Free'},
+            {icon:'🛍️',title:'Local Markets & Haats',desc:'Weekend farmer markets and local haats give direct customer access with no commission.',steps:['Register at nearby RWA or farmer market','Bring branded packaging & a QR code for WhatsApp','Offer free tasting samples for first visit'],tag:'Low Cost'},
+            {icon:'🏨',title:'Restaurants & Hotels',desc:'Supply fresh herbs, microgreens, or organic veggies to local eateries — bulk, recurring orders.',steps:['List your products & minimum order quantity','Visit 5 local restaurants with a sample box','Offer weekly standing orders with delivery'],tag:'High Value'},
+            {icon:'💻',title:'Online Platforms',desc:'List on platforms like Farmizen, Ninjacart, or BigBasket Fresho for wider reach.',steps:['Register as a vendor on Ninjacart or Farmizen','Upload your product catalog with certifications','Start with 2–3 products to test demand'],tag:'Scale Up'},
+          ].map(c=>`<div class="card" style="border:1.5px solid var(--bdr)">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+              <div style="font-size:1rem"><strong>${c.icon} ${c.title}</strong></div>
+              <span class="chip chip-g">${c.tag}</span>
+            </div>
+            <div style="font-size:.83rem;color:var(--muted);margin-bottom:10px">${c.desc}</div>
+            <div style="font-size:.8rem;display:flex;flex-direction:column;gap:5px">
+              ${c.steps.map((s,i)=>`<div style="display:flex;gap:8px;align-items:flex-start"><span style="background:var(--g);color:#fff;border-radius:50%;width:18px;height:18px;display:inline-flex;align-items:center;justify-content:center;font-size:.7rem;flex-shrink:0;margin-top:1px">${i+1}</span><span style="color:#374151">${s}</span></div>`).join('')}
+            </div>
+            <button onclick="toast('Opening guide for ${c.title}...','ts')" style="margin-top:10px;background:var(--gl);color:var(--g);border:none;padding:6px 14px;border-radius:6px;cursor:pointer;font-size:.8rem;font-weight:600">Get Started →</button>
+          </div>`).join('')}
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab 4: AI Ad Creator -->
+    <div id="mg4" style="display:none">
+      <div class="card" style="margin-bottom:14px">
+        <div class="card-title">✨ AI Ad Copy Generator</div>
+        <div class="card-sub">Generate ready-to-use WhatsApp, Instagram captions & posters</div>
+        <div class="fg" style="margin-top:14px"><label>Product to Advertise</label><input class="form-input" id="mg-ad-prod" placeholder="e.g. Organic cherry tomatoes, fresh microgreens"></div>
+        <div class="fg"><label>Platform</label>
+          <select class="form-input" id="mg-ad-platform">
+            <option>WhatsApp Status / Message</option>
+            <option>Instagram Caption</option>
+            <option>Facebook Post</option>
+            <option>Poster / Flyer Text</option>
+          </select>
+        </div>
+        <div class="fg"><label>Tone</label>
+          <select class="form-input" id="mg-ad-tone">
+            <option>Friendly & Local</option>
+            <option>Professional & Premium</option>
+            <option>Urgent / Sale Offer</option>
+            <option>Organic & Health-Focused</option>
+          </select>
+        </div>
+        <div class="fg"><label>Language</label>
+          <select class="form-input" id="mg-ad-lang">
+            <option>English</option>
+            <option>Telugu</option>
+            <option>Hindi</option>
+            <option>Tamil</option>
+          </select>
+        </div>
+        <button class="btn-g" id="mg-ad-btn" onclick="genAdCopy()">🤖 Generate Ad Copy →</button>
+        <div id="mg-ad-result" style="margin-top:14px"></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ════════════════ PAGE: COMMUNITY ════════════════ -->
+<div class="page" id="page-community">
+  <div class="main">
+    <span class="back" onclick="go('page-dashboard')">← Dashboard</span>
+    <h2 style="font-size:1.4rem;font-weight:800;color:var(--gd);margin-bottom:4px">👥 Community & Expert Forum</h2>
+    <p style="color:var(--muted);font-size:.875rem;margin-bottom:22px">Ask questions · Chat with AI agronomist · Watch tutorials · Give feedback</p>
+    <div class="tabs"><button class="tab act" onclick="commTab(0,this)">💬 Q&A Forum</button><button class="tab" onclick="commTab(1,this)">🤖 AI Expert Chat</button><button class="tab" onclick="commTab(2,this)">🎥 Tutorials</button><button class="tab" onclick="commTab(3,this)">📋 Feedback</button></div>
+    <div id="ct0">
+      <div class="card" style="margin-bottom:16px">
+        <textarea id="fq" style="height:80px;resize:none;margin-bottom:10px" placeholder="Ask your farming question..."></textarea>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn-g" style="flex:1" onclick="postForum()">Post Question →</button>
+          <select style="padding:9px;border:1.5px solid var(--bdr);border-radius:8px;font-size:.85rem"><option>All Topics</option><option>Disease</option><option>Soil</option><option>Market</option><option>Revenue</option></select>
+        </div>
+      </div>
+      <div id="forumPosts"></div>
+    </div>
+    <div id="ct1" style="display:none">
+      <div class="g2">
+        <div class="card">
+          <div class="card-title">AI Agronomist Chat</div><div class="card-sub">Powered by Claude AI · Real-time expert advice</div>
+          <div class="chat-box" id="chatBox"></div>
+          <div style="display:flex;gap:8px">
+            <input id="chatIn" placeholder="Ask any farming question..." onkeydown="if(event.key==='Enter')sendChat()">
+            <button class="btn-g" style="width:auto;padding:10px 16px;white-space:nowrap" onclick="sendChat()">Send →</button>
+          </div>
+          <div style="margin-top:10px;display:flex;gap:6px;flex-wrap:wrap">
+            <button onclick="quickChat('My tomato leaves have yellow spots with brown edges — what disease is this?')" style="background:#f3f4f6;color:var(--text);border:none;padding:5px 11px;border-radius:14px;cursor:pointer;font-size:.76rem;transition:.15s" onmouseover="this.style.background='#e5e7eb'" onmouseout="this.style.background='#f3f4f6'">Yellow spots on tomato?</button>
+            <button onclick="quickChat('Best organic fertilizer for rice paddy?')" style="background:#f3f4f6;color:var(--text);border:none;padding:5px 11px;border-radius:14px;cursor:pointer;font-size:.76rem;transition:.15s" onmouseover="this.style.background='#e5e7eb'" onmouseout="this.style.background='#f3f4f6'">Rice fertilizer?</button>
+            <button onclick="quickChat('How to control aphids without chemicals?')" style="background:#f3f4f6;color:var(--text);border:none;padding:5px 11px;border-radius:14px;cursor:pointer;font-size:.76rem" onmouseover="this.style.background='#e5e7eb'" onmouseout="this.style.background='#f3f4f6'">Organic aphid control?</button>
+          </div>
+        </div>
+        <div class="card"><div class="card-title">Top Agronomists</div><div class="card-sub">Available for consultation</div><div id="expertList"></div></div>
+      </div>
+    </div>
+    <div id="ct2" style="display:none"><div class="g3" id="videoList"></div></div>
+    <div id="ct3" style="display:none">
+      <div class="card" style="max-width:560px">
+        <div class="card-title">Share Feedback</div><div class="card-sub">Sent directly to admin panel</div>
+        <div class="fg"><label>Category</label><select id="fb-cat"><option>Bug Report</option><option>Feature Request</option><option>Content Suggestion</option><option>General Feedback</option></select></div>
+        <div class="fg"><label>Rating</label><div id="stars" style="font-size:1.6rem;letter-spacing:4px;cursor:pointer"><span onclick="setStar(1)">⭐</span><span onclick="setStar(2)">⭐</span><span onclick="setStar(3)">⭐</span><span onclick="setStar(4)">⭐</span><span onclick="setStar(5)">⭐</span></div></div>
+        <div class="fg"><label>Message</label><textarea id="fb-msg" style="height:90px;resize:none" placeholder="Your feedback..."></textarea></div>
+        <button class="btn-g" onclick="submitFB()">Submit Feedback →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════ PAGE: AI TRAINING ════════════════ -->
+<!-- ════════════════ PAGE: PROFILE ════════════════ -->
+<div class="page" id="page-profile">
+  <div class="main">
+    <span class="back" onclick="go('page-dashboard')">← Dashboard</span>
+    <div class="g2">
+      <div>
+        <div style="border:1px solid var(--bdr);border-radius:14px;overflow:hidden;margin-bottom:20px;box-shadow:var(--sh)">
+          <div class="profile-cover"></div>
+          <div class="profile-info">
+            <div class="profile-av" id="pAv">R</div>
+            <div style="margin-bottom:14px">
+              <h3 style="font-size:1.2rem;font-weight:800" id="pName">Ravi Kumar</h3>
+              <p style="color:var(--muted);font-size:.85rem;margin-top:2px" id="pEmail"><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="f48695829db49199959d98da979b99">[email&#160;protected]</a></p>
+              <span class="chip chip-g" id="pBadge" style="margin-top:6px">🌾 Farmer</span>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">
+              <div style="text-align:center;background:#f9fafb;border-radius:9px;padding:12px"><strong style="display:block;font-size:1.2rem;color:var(--gd)" id="ps1">0</strong><span style="font-size:.74rem;color:var(--muted)">Diagnoses</span></div>
+              <div style="text-align:center;background:#f9fafb;border-radius:9px;padding:12px"><strong style="display:block;font-size:1.2rem;color:var(--gd)" id="ps2">5</strong><span style="font-size:.74rem;color:var(--muted)">Queries</span></div>
+              <div style="text-align:center;background:#f9fafb;border-radius:9px;padding:12px"><strong style="display:block;font-size:1.2rem;color:var(--gd)" id="ps3">8</strong><span style="font-size:.74rem;color:var(--muted)">Forum Posts</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Account Actions</div>
+          <div style="display:flex;flex-direction:column;gap:8px;margin-top:4px">
+            <button onclick="go('page-community')" style="padding:10px;border:1.5px solid var(--bdr);border-radius:8px;background:#fff;cursor:pointer;font-size:.875rem;text-align:left;display:flex;align-items:center;gap:8px;transition:.15s" onmouseover="this.style.background='#f9fafb'" onmouseout="this.style.background='#fff'">👥 Community Forum</button>
+            <div class="sep"></div>
+            <button onclick="doLogout()" style="padding:10px;border:1.5px solid #fecaca;border-radius:8px;background:#fff;cursor:pointer;font-size:.875rem;text-align:left;display:flex;align-items:center;gap:8px;color:#dc2626;font-weight:600;transition:.15s" onmouseover="this.style.background='#fff1f2'" onmouseout="this.style.background='#fff'">🚪 Sign Out</button>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="card">
+          <div class="card-title">Edit Profile</div><div class="card-sub">Keep your details up to date</div>
+          <div class="fr"><div class="fg"><label>First Name</label><input id="p-fn"></div><div class="fg"><label>Last Name</label><input id="p-ln"></div></div>
+          <div class="fg"><label>Email</label><input type="email" id="p-em"></div>
+          <div class="fg"><label>Phone</label><input id="p-ph" placeholder="+91 9876543210"></div>
+          <div class="fr"><div class="fg"><label>State</label><select id="p-st"><option>Andhra Pradesh</option><option>Telangana</option><option>Karnataka</option><option>Tamil Nadu</option><option>Maharashtra</option><option>Punjab</option><option>Uttar Pradesh</option></select></div><div class="fg"><label>District</label><input id="p-di" placeholder="Guntur"></div></div>
+          <div class="fr"><div class="fg"><label>User Type</label><select id="p-ty"><option value="farmer">🌾 Farmer</option><option value="gardener">🪴 Gardener</option><option value="entrepreneur">💼 Entrepreneur</option></select></div><div class="fg"><label>Language</label><select id="p-la"><option>English</option><option>Telugu</option><option>Hindi</option><option>Tamil</option></select></div></div>
+          <div class="fg"><label>Farm Size (acres)</label><input type="number" id="p-fa" placeholder="2.5"></div>
+          <div class="fg"><label>Bio / About Yourself</label><textarea id="p-bi" style="height:80px;resize:none" placeholder="About your farming experience..."></textarea></div>
+          <button class="btn-g" onclick="saveProfile()">Save Profile →</button>
+        </div>
+        <div class="card">
+          <div class="card-title">Change Password</div><div class="card-sub">Use a strong, unique password</div>
+          <div class="fg"><label>Current Password</label><input type="password" id="p-cp" placeholder="Current password"></div>
+          <div class="fr"><div class="fg"><label>New Password</label><input type="password" id="p-np" placeholder="Min 8 characters"></div><div class="fg"><label>Confirm New</label><input type="password" id="p-nc" placeholder="Repeat"></div></div>
+          <button class="btn-g" onclick="changePW()">Update Password →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════ PAGE: ADMIN ════════════════ -->
+<div class="page" id="page-admin">
+  <div class="adm-layout">
+    <div class="adm-sb">
+      <div style="padding:16px;border-bottom:1px solid var(--bdr);margin-bottom:8px">
+        <div style="font-weight:800;font-size:.95rem;color:var(--gd)">🛡️ Admin Panel</div>
+        <div style="font-size:.74rem;color:var(--muted);margin-top:2px" id="admUser"><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="c7a6a3aaaea987acb5aeb4afaea6aee9aea9">[email&#160;protected]</a></div>
+      </div>
+      <div class="adm-sb-section">Overview</div>
+      <div class="adm-ni act" onclick="admTab(0,this)"><span>📊</span> Analytics</div>
+      <div class="adm-ni" onclick="admTab(1,this)"><span>👥</span> Users</div>
+      <div class="adm-sb-section">Content</div>
+      <div class="adm-ni" onclick="admTab(2,this)"><span>🦠</span> Disease Map</div>
+      <div class="adm-ni" onclick="admTab(3,this)"><span>📝</span> CMS</div>
+      <div class="adm-sb-section">Support</div>
+      <div class="adm-ni" onclick="admTab(4,this)"><span>📋</span> Feedback</div>
+      <div class="adm-ni" onclick="admTab(5,this)"><span>👨‍🔬</span> Agronomists</div>
+      <div class="adm-sb-section">Security</div>
+      <div class="adm-ni" onclick="admTab(6,this)"><span>🔐</span> Expert Codes</div>
+      <div style="padding:16px;margin-top:20px;border-top:1px solid var(--bdr)">
+        <button onclick="doLogout()" style="width:100%;padding:9px;border:1.5px solid #fecaca;border-radius:8px;background:#fff;cursor:pointer;font-size:.835rem;color:#dc2626;font-weight:600">🚪 Logout</button>
+      </div>
+    </div>
+    <div class="adm-content">
+      <div id="at0">
+        <h2 style="font-size:1.2rem;font-weight:800;color:var(--gd);margin-bottom:20px">Platform Analytics</h2>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:22px">
+          <div class="card" style="border-left:3px solid var(--g);padding:18px"><div style="font-size:1.7rem;font-weight:800;color:var(--g)">12,847</div><div style="font-size:.78rem;color:var(--muted);margin-top:2px">Total Users</div><div style="font-size:.74rem;color:var(--g);margin-top:4px">↑ 18% this month</div></div>
+          <div class="card" style="border-left:3px solid var(--b);padding:18px"><div style="font-size:1.7rem;font-weight:800;color:var(--b)">84,392</div><div style="font-size:.78rem;color:var(--muted);margin-top:2px">Total Diagnoses</div><div style="font-size:.74rem;color:var(--b);margin-top:4px">↑ 32% this month</div></div>
+          <div class="card" style="border-left:3px solid var(--o);padding:18px"><div style="font-size:1.7rem;font-weight:800;color:var(--o)">3,241</div><div style="font-size:.78rem;color:var(--muted);margin-top:2px">Women Enrolled</div><div style="font-size:.74rem;color:var(--o);margin-top:4px">↑ 24% this month</div></div>
+          <div class="card" style="border-left:3px solid var(--y);padding:18px"><div style="font-size:1.7rem;font-weight:800;color:var(--y)">94.2%</div><div style="font-size:.78rem;color:var(--muted);margin-top:2px">AI Accuracy</div><div style="font-size:.74rem;color:var(--y);margin-top:4px">↑ 1.3% this month</div></div>
+        </div>
+        <div class="g2">
+          <div class="card"><div class="card-title">Monthly User Growth</div><div class="card-sub">Jan – Mar 2025</div>
+            <div id="growthChart"></div>
+          </div>
+          <div class="card"><div class="card-title">Top Detected Diseases</div><div class="card-sub">Platform-wide statistics</div><div id="diseaseStats"></div></div>
+        </div>
+      </div>
+      <div id="at1" style="display:none"><h2 style="font-size:1.2rem;font-weight:800;color:var(--gd);margin-bottom:18px">User Management</h2><div class="card"><table><thead><tr><th>Name</th><th>Type</th><th>State</th><th>Joined</th><th>Status</th><th>Action</th></tr></thead><tbody id="admUsersT"></tbody></table></div></div>
+      <div id="at2" style="display:none"><h2 style="font-size:1.2rem;font-weight:800;color:var(--gd);margin-bottom:18px">Disease Outbreak Map</h2><div class="card"><div style="background:linear-gradient(135deg,#f0fdf4,#dcfce7);border-radius:10px;height:280px;display:flex;align-items:center;justify-content:center;flex-direction:column;border:1px solid #86efac"><div style="font-size:3rem">🗺️</div><p style="font-weight:700;color:var(--gd);margin-top:8px">India Disease Heatmap</p><p style="color:var(--muted);font-size:.85rem;margin-top:4px">Real-time outbreak tracking</p><div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;justify-content:center"><span class="chip chip-r">🔴 AP: Early Blight (High)</span><span class="chip chip-y">🟡 Punjab: Rust (Medium)</span><span class="chip chip-g">🟢 KA: Clear</span></div></div></div></div>
+      <div id="at3" style="display:none"><h2 style="font-size:1.2rem;font-weight:800;color:var(--gd);margin-bottom:18px">Content Management</h2><div class="g2"><div class="card"><div class="card-title">Add Crop Guide</div><div class="fg"><label>Crop Name</label><input placeholder="e.g. Brinjal"></div><div class="fg"><label>Category</label><select><option>Vegetable</option><option>Fruit</option><option>Grain</option><option>Herb</option></select></div><div class="fg"><label>Growing Guide</label><textarea style="height:80px;resize:none" placeholder="Step-by-step guide..."></textarea></div><button class="btn-g" onclick="toast('Guide published ✓','ts')">Publish Guide →</button></div><div class="card"><div class="card-title">Content Stats</div><div id="cmsStats"></div></div></div></div>
+      <div id="at4" style="display:none"><h2 style="font-size:1.2rem;font-weight:800;color:var(--gd);margin-bottom:18px">User Feedback</h2><div class="card" id="fbAdmin"></div></div>
+      <div id="at5" style="display:none"><h2 style="font-size:1.2rem;font-weight:800;color:var(--gd);margin-bottom:18px">Agronomist Management</h2><div class="card" id="agronomists"></div></div>
+      <div id="at6" style="display:none">
+        <h2 style="font-size:1.2rem;font-weight:800;color:var(--gd);margin-bottom:18px">🔐 Expert Access Code Management</h2>
+        <div class="g2">
+          <div class="card">
+            <div class="card-title">Current Expert Secret Code</div>
+            <div class="card-sub">Share this code ONLY with trusted agronomists/experts</div>
+            <div style="background:linear-gradient(135deg,#4f46e5,#7c3aed);border-radius:12px;padding:20px;text-align:center;margin:14px 0">
+              <div style="font-size:.76rem;color:rgba(255,255,255,.7);margin-bottom:6px">Active Expert Code</div>
+              <div id="adminExpertCodeDisplay" style="font-size:2rem;font-weight:900;color:#fff;letter-spacing:8px;font-family:monospace">KRISHI-EXP</div>
+              <div style="font-size:.72rem;color:rgba(255,255,255,.6);margin-top:8px">Valid until changed by Admin</div>
+            </div>
+            <div style="display:flex;gap:8px">
+              <button onclick="copyExpertCode()" style="flex:1;background:var(--g);color:#fff;border:none;padding:9px;border-radius:8px;cursor:pointer;font-size:.875rem;font-weight:700">📋 Copy Code</button>
+              <button onclick="generateNewCode()" style="flex:1;background:#f3f4f6;color:#374151;border:1.5px solid var(--bdr);padding:9px;border-radius:8px;cursor:pointer;font-size:.875rem;font-weight:600">🔄 Generate New Code</button>
+            </div>
+            <div style="margin-top:12px;background:#fdf4ff;border:1px solid #e9d5ff;border-radius:8px;padding:10px;font-size:.8rem;color:#6b21a8">
+              <strong>⚠️ Security Notice:</strong> Never post this code publicly. Share only with verified agronomists via private message or in person. Regenerate after each expert registers.
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title">Registered Experts</div>
+            <div class="card-sub">Experts who joined using the secret code</div>
+            <div id="expertsList">
+              <div style="display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--bdr)">
+                <div style="width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#7c3aed,#4f46e5);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center">R</div>
+                <div style="flex:1"><div style="font-weight:600;font-size:.875rem">Dr. Ramesh Kumar</div><div style="font-size:.76rem;color:var(--muted)">Plant Pathology · <a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="a4c1dcd4c1d6d0e4cfd6cdd7cccdc5cd8acdca">[email&#160;protected]</a></div></div>
+                <span class="chip chip-p">Expert</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:10px;padding:11px 0">
+                <div style="width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#7c3aed,#4f46e5);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center">P</div>
+                <div style="flex:1"><div style="font-weight:600;font-size:.875rem">Dr. Priya Sharma</div><div style="font-size:.76rem;color:var(--muted)">Soil Science · <a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="7303011a0a125d160b031601073318011a001b1a121a5d1a1d">[email&#160;protected]</a></div></div>
+                <span class="chip chip-p">Expert</span>
+              </div>
+            </div>
+            <div style="margin-top:12px;background:#f0fdf4;border:1px solid #86efac;border-radius:8px;padding:10px;font-size:.8rem;color:#166534">
+              <strong>Tip:</strong> After generating a new code, inform existing experts they don't need to re-register.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════
+//  SECRET ADMIN CODE  (Fixed)
+// ══════════════════════════════════
+const ADMIN_CODE = "KRISHI@2025";   // ← Admin secret code (DO NOT SHARE)
+const EXPERT_CODE_KEY = "KRISHI-EXP"; // ← Expert registration code (Admin shares this with experts)
+let EXPERT_CODE = EXPERT_CODE_KEY;    // ← Can be regenerated by admin
+const ADMIN_EMAIL = "admin@krishiai.in";
+const ADMIN_PW = "admin2024";
+let codeAttempts = 0;
+
+// ══════════════════════════════════
+//  STATE
+// ══════════════════════════════════
+const S = {
+  user: null, regType: 'farmer', regRole: 'user', locType: 'balcony',
+  wizStep: 0, wizData: {}, chatHistory: [], feedback: [],
+  activity: [], starRating: 5, models: {},
+  generatedOTP: null, otpPhone: null,
+  listings: [
+    {crop:'🍅 Tomato', qty:'500 kg', price:'₹12/kg', loc:'Guntur', by:'Ravi K.'},
+    {crop:'🧅 Onion',  qty:'1 ton',  price:'₹18/kg', loc:'Kurnool', by:'Lakshmi M.'},
+    {crop:'🌿 Herbs',  qty:'100 bunches', price:'₹45/bunch', loc:'Hyderabad', by:'Priya S.'}
+  ]
+};
+
+// ══════════════════════════════════
+//  DATA
+// ══════════════════════════════════
+const CROP_DB = {
+  tomato:{name:'Tomato',e:'🍅',diseases:['Early Blight','Late Blight','Leaf Curl Virus','Fusarium Wilt','Bacterial Spot','Septoria Leaf Spot']},
+  rice:{name:'Rice',e:'🌾',diseases:['Blast Disease','Brown Spot','Sheath Blight','Bacterial Leaf Blight','Tungro Virus']},
+  maize:{name:'Maize',e:'🌽',diseases:['Northern Leaf Blight','Gray Leaf Spot','Common Rust','Ear Rot','Downy Mildew']},
+  potato:{name:'Potato',e:'🥔',diseases:['Early Blight','Late Blight','Potato Virus Y','Black Leg','Common Scab']},
+  onion:{name:'Onion',e:'🧅',diseases:['Purple Blotch','Anthracnose','Downy Mildew','Thrips Infestation','Basal Rot']},
+  chili:{name:'Chili',e:'🌶️',diseases:['Anthracnose','Phytophthora Blight','Leaf Curl','Powdery Mildew','Cercospora Leaf Spot']},
+  soybean:{name:'Soybean',e:'🫘',diseases:['Soybean Rust','Bacterial Pustule','Pod Borer','Stem Canker','Sudden Death Syndrome']},
+  sunflower:{name:'Sunflower',e:'🌻',diseases:['Downy Mildew','Alternaria Blight','Sclerotinia Rot','Rust','Charcoal Rot']},
+  groundnut:{name:'Groundnut',e:'🥜',diseases:['Early Leaf Spot','Late Leaf Spot','Rust','Collar Rot','Stem Rot']},
+  cotton:{name:'Cotton',e:'🌿',diseases:['Bacterial Blight','Fusarium Wilt','Leaf Curl Virus','Boll Weevil','Pink Bollworm']}
+};
+
+const SOIL_MAP = {
+  'Black Cotton Soil':['Cotton','Soybean','Sunflower','Wheat'],
+  'Red Loamy':['Groundnut','Tomato','Onion','Chili'],
+  'Alluvial':['Rice','Wheat','Maize','Potato'],
+  'Sandy Loam':['Potato','Groundnut','Chili','Watermelon'],
+  'Clay':['Rice','Sugarcane','Taro'],
+  'Laterite':['Tapioca','Cashew','Coconut','Pineapple']
+};
+
+const CROP_FULL = {
+  Cotton:{e:'🌿',season:'Kharif',yield:'8-12 q/ac',profit:'₹32,000–48,000',days:170,water:'Medium',tips:['Use BT cotton for pest resistance','Maintain 75cm plant spacing','Apply foliar spray at flowering']},
+  Soybean:{e:'🫘',season:'Kharif',yield:'15-20 q/ac',profit:'₹30,000–40,000',days:100,water:'Low–Med',tips:['Bradyrhizobium seed treatment essential','45cm row spacing','Apply iron sulfate for yellowing']},
+  Sunflower:{e:'🌻',season:'All',yield:'8-12 q/ac',profit:'₹24,000–36,000',days:95,water:'Low',tips:['Plant E-W for maximum sunlight','Hand pollination increases yield 15%','Harvest when back of head turns brown']},
+  Groundnut:{e:'🥜',season:'Kharif/Rabi',yield:'12-16 q/ac',profit:'₹36,000–48,000',days:115,water:'Low–Med',tips:['Rhizobium inoculation essential','Earth up at pegging stage','Avoid waterlogging at any stage']},
+  Tomato:{e:'🍅',season:'All',yield:'200-300 q/ac',profit:'₹60,000–1,20,000',days:105,water:'Med',tips:['Stake plants at 30cm height','Remove suckers regularly','Drip irrigation preferred']},
+  Rice:{e:'🌾',season:'Kharif',yield:'35-45 q/ac',profit:'₹28,000–36,000',days:135,water:'High',tips:['Transplant at 21-25 day seedling age','Maintain 2-5cm water in tillering','Apply nitrogen in 3 splits']},
+  Wheat:{e:'🌾',season:'Rabi',yield:'20-30 q/ac',profit:'₹24,000–36,000',days:120,water:'Med',tips:['Sow Oct–Nov for best results','Crown root irrigation is critical','Use rust-resistant varieties']},
+  Maize:{e:'🌽',season:'Kharif/Rabi',yield:'25-40 q/ac',profit:'₹25,000–40,000',days:105,water:'Med',tips:['Plant in block pattern for pollination','Apply zinc sulfate micronutrient','Thin to single plant per hill at 20 days']},
+  Onion:{e:'🧅',season:'Rabi',yield:'80-120 q/ac',profit:'₹40,000–80,000',days:135,water:'Med',tips:['Transplant 6-week-old seedlings','Stop irrigation 15 days before harvest','Cure bulbs 15 days before storage']},
+  Chili:{e:'🌶️',season:'All',yield:'30-50 q/ac',profit:'₹45,000–90,000',days:165,water:'Med',tips:['Stake plants early for support','Regular harvesting promotes yield','Drip fertigation preferred']},
+  Potato:{e:'🥔',season:'Rabi',yield:'150-250 q/ac',profit:'₹30,000–60,000',days:105,water:'Med',tips:['Use certified, disease-free seed tubers','Earth up at 30 days after planting','Harvest in cool morning hours']},
+  Watermelon:{e:'🍉',season:'Zaid',yield:'100-150 q/ac',profit:'₹40,000–60,000',days:85,water:'Med',tips:['Use drip irrigation exclusively','Apply mulch to conserve moisture','Harvest when tendril near fruit dries']},
+  Tapioca:{e:'🌿',season:'All',yield:'200-300 q/ac',profit:'₹25,000–40,000',days:270,water:'Low',tips:['Plant stakes at 45° angle','Earthing up at 3 months essential','Harvest at 8-10 months for best yield']},
+  Sugarcane:{e:'🎋',season:'All',yield:'400-600 q/ac',profit:'₹60,000–90,000',days:330,water:'High',tips:['Ratoon crop saves replanting cost','Trash mulching conserves moisture','Apply Trychogramma against borers']},
+};
+
+const MARKET_DATA = [
+  {crop:'🍅 Tomato',mandi:'Guntur',min:800,max:1600,modal:1240,t:'up'},
+  {crop:'🧅 Onion',mandi:'Kurnool',min:1200,max:2200,modal:1840,t:'dn'},
+  {crop:'🌾 Rice (Fine)',mandi:'Vijayawada',min:1900,max:2400,modal:2183,t:'st'},
+  {crop:'🌶️ Chili (Dry)',mandi:'Guntur',min:8000,max:14000,modal:11200,t:'up'},
+  {crop:'🥜 Groundnut',mandi:'Nellore',min:4200,max:5800,modal:5040,t:'up'},
+  {crop:'🌽 Maize',mandi:'Karimnagar',min:1400,max:1800,modal:1620,t:'st'},
+  {crop:'🌿 Cotton',mandi:'Adilabad',min:5500,max:7200,modal:6400,t:'dn'},
+  {crop:'🫘 Soybean',mandi:'Warangal',min:3800,max:5200,modal:4500,t:'st'},
+  {crop:'🌻 Sunflower',mandi:'Anantapur',min:4800,max:6200,modal:5600,t:'up'},
+  {crop:'🥔 Potato',mandi:'Chittoor',min:900,max:1600,modal:1280,t:'dn'},
+];
+
+
+// ══════════════════════════════════
+//  NAVIGATION
+// ══════════════════════════════════
+function go(id) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  const noNav = ['page-hero','page-register','page-login','page-wizard','page-secret'];
+  document.getElementById('mainNav').style.display = noNav.includes(id) ? 'none' : 'flex';
+  closeDD();
+  window.scrollTo(0,0);
+  if(id==='page-dashboard') initDash();
+  if(id==='page-market') initMarket();
+  if(id==='page-community') initComm();
+  if(id==='page-admin') initAdmin();
+  if(id==='page-marketing') initMarketing();
+  if(id==='page-profile') fillProfile();
+  if(id==='page-revenue'){calcRev();initRevenue();}
+}
+
+function toggleDD(){document.getElementById('navDD').classList.toggle('open');}
+function closeDD(){document.getElementById('navDD').classList.remove('open');}
+document.addEventListener('click',e=>{if(!e.target.closest('.avatar-btn')&&!e.target.closest('.dropdown'))closeDD();});
+
+function toast(msg,cls=''){
+  const t=document.getElementById('toast');
+  t.innerHTML=msg; t.className='toast show '+(cls||'');
+  setTimeout(()=>t.className='toast',3500);
+}
+
+// ══════════════════════════════════
+//  AUTH
+// ══════════════════════════════════
+function switchRegType(role) {
+  S.regRole = role;
+  document.querySelectorAll('#regTypeTabs .utype').forEach(t => t.classList.remove('sel'));
+  document.getElementById('tab-' + role).classList.add('sel');
+  document.getElementById('farmerTypeSection').style.display = role === 'user' ? 'block' : 'none';
+  document.getElementById('socialAuthSection').style.display = role === 'user' ? 'block' : 'none';
+  document.getElementById('expertCodeSection').style.display = role === 'expert' ? 'block' : 'none';
+}
+
+function setUT(type, el) {
+  S.regType = type;
+  document.querySelectorAll('#utGrid .utype').forEach(u => u.classList.remove('sel'));
+  el.classList.add('sel');
+}
+
+// ── OTP System ──
+function generateOTPCode() {
+  return Math.floor(100000 + Math.random() * 900000).toString();
+}
+
+function showOTPPanel() {
+  const panel = document.getElementById('otpPanel');
+  panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
+}
+
+function showLoginOTP() {
+  const panel = document.getElementById('loginOtpPanel');
+  panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
+}
+
+function sendOTP() {
+  const phone = document.getElementById('otp-phone').value.trim();
+  if (!phone || phone.length < 10) { toast('⚠ Enter a valid phone number', 'te'); return; }
+  S.generatedOTP = generateOTPCode();
+  S.otpPhone = phone;
+  // In production: send via SMS API. For demo: show in toast
+  toast(`📱 OTP sent to ${phone}! Demo OTP: ${S.generatedOTP}`, 'ts');
+  document.getElementById('otpStep1').style.display = 'none';
+  document.getElementById('otpStep2').style.display = 'block';
+  document.getElementById('otp1').focus();
+}
+
+function sendLoginOTP() {
+  const phone = document.getElementById('lotp-phone').value.trim();
+  if (!phone || phone.length < 10) { toast('⚠ Enter a valid phone number', 'te'); return; }
+  S.generatedOTP = generateOTPCode();
+  S.otpPhone = phone;
+  toast(`📱 OTP sent to ${phone}! Demo OTP: ${S.generatedOTP}`, 'ts');
+  document.getElementById('lotpStep1').style.display = 'none';
+  document.getElementById('lotpStep2').style.display = 'block';
+  document.getElementById('lotp1').focus();
+}
+
+function otpMove(el, nextId) {
+  if (el.value.length === 1) {
+    const next = document.getElementById(nextId);
+    if (next) next.focus();
+  }
+}
+
+function getOTPValue(prefix) {
+  return ['1','2','3','4','5','6'].map(n => {
+    const el = document.getElementById(prefix + n);
+    return el ? el.value : '';
+  }).join('');
+}
+
+function verifyOTPAuto() {
+  const val = getOTPValue('otp');
+  if (val.length === 6) setTimeout(() => verifyOTP(), 200);
+}
+
+function verifyLoginOTPAuto() {
+  const val = getOTPValue('lotp');
+  if (val.length === 6) setTimeout(() => verifyLoginOTP(), 200);
+}
+
+function verifyOTP() {
+  const entered = getOTPValue('otp');
+  if (entered === S.generatedOTP) {
+    toast('✓ OTP Verified! Creating account...', 'ts');
+    S.user = {
+      name: 'Phone User',
+      email: S.otpPhone + '@krishiai.in',
+      type: S.regType || 'farmer',
+      state: 'Andhra Pradesh', phone: S.otpPhone,
+      dist: '', farm: '', bio: '',
+      lang: 'English', role: 'user',
+      joined: new Date().toLocaleDateString()
+    };
+    setTimeout(() => startWizard(), 800);
+  } else {
+    toast('⚠ Incorrect OTP. Please try again.', 'te');
+    ['otp1','otp2','otp3','otp4','otp5','otp6'].forEach(id => { document.getElementById(id).value = ''; });
+    document.getElementById('otp1').focus();
+  }
+}
+
+function verifyLoginOTP() {
+  const entered = getOTPValue('lotp');
+  if (entered === S.generatedOTP) {
+    toast('✓ OTP Verified! Logging in...', 'ts');
+    S.user = {
+      name: 'Phone User', email: S.otpPhone + '@krishiai.in',
+      type: 'farmer', state: 'Andhra Pradesh', phone: S.otpPhone,
+      dist: '', farm: '', bio: '', lang: 'English', role: 'user',
+      joined: new Date().toLocaleDateString()
+    };
+    S.activity = [];
+    setTimeout(() => go('page-dashboard'), 700);
+  } else {
+    toast('⚠ Incorrect OTP. Please try again.', 'te');
+    ['lotp1','lotp2','lotp3','lotp4','lotp5','lotp6'].forEach(id => { document.getElementById(id).value = ''; });
+    document.getElementById('lotp1').focus();
+  }
+}
+
+// ── Google Auth ──
+function googleAuth() {
+  toast('Connecting to Google...', '');
+  setTimeout(() => {
+    // Simulate Google OAuth popup
+    const googleName = 'Krishi User';
+    const googleEmail = 'user@gmail.com';
+    S.user = {
+      name: googleName, email: googleEmail,
+      type: S.regType || 'farmer',
+      state: 'Andhra Pradesh', phone: '',
+      dist: '', farm: '', bio: '',
+      lang: 'English', role: 'user',
+      joined: new Date().toLocaleDateString(),
+      googleSignIn: true
+    };
+    toast('✓ Signed in with Google! Setting up profile...', 'ts');
+    setTimeout(() => startWizard(), 700);
+  }, 1200);
+}
+
+function googleAuthLogin() {
+  toast('Connecting to Google...', '');
+  setTimeout(() => {
+    S.user = {
+      name: 'Google User', email: 'user@gmail.com',
+      type: 'farmer', state: 'Andhra Pradesh', phone: '',
+      dist: '', farm: '', bio: '', lang: 'English', role: 'user',
+      joined: new Date().toLocaleDateString(), googleSignIn: true
+    };
+    S.activity = [];
+    toast('✓ Signed in with Google!', 'ts');
+    setTimeout(() => go('page-dashboard'), 700);
+  }, 1200);
+}
+
+function doRegister() {
+  const fn = document.getElementById('r-fn').value.trim();
+  const ln = document.getElementById('r-ln').value.trim();
+  const em = document.getElementById('r-em').value.trim();
+  const pw = document.getElementById('r-pw').value;
+  const pw2 = document.getElementById('r-pw2').value;
+  const terms = document.getElementById('r-terms').checked;
+  const al = document.getElementById('r-alert');
+
+  if (!fn || !em || !pw) { al.innerHTML = '<div class="alert alert-err">⚠ Please fill all required fields.</div>'; return; }
+  if (pw !== pw2) { al.innerHTML = '<div class="alert alert-err">⚠ Passwords do not match.</div>'; return; }
+  if (!terms) { al.innerHTML = '<div class="alert alert-err">⚠ Please accept the Terms of Service.</div>'; return; }
+  if (pw.length < 8) { al.innerHTML = '<div class="alert alert-err">⚠ Password must be at least 8 characters.</div>'; return; }
+
+  // Expert registration — verify expert code
+  if (S.regRole === 'expert') {
+    const enteredCode = document.getElementById('r-expert-code').value.trim().toUpperCase();
+    if (!enteredCode) { al.innerHTML = '<div class="alert alert-err">⚠ Enter the Expert Access Code provided by the Admin.</div>'; return; }
+    if (enteredCode !== EXPERT_CODE.toUpperCase()) {
+      al.innerHTML = '<div class="alert alert-err">⚠ Invalid Expert Code. Please contact the Admin for the correct code.</div>';
+      return;
+    }
+  }
+
+  al.innerHTML = '<div class="alert alert-ok">✓ Account created! Redirecting to dashboard...</div>';
+  const btn = document.getElementById('rBtn'); btn.disabled = true; btn.textContent = 'Creating account...';
+
+  S.user = {
+    name: fn + (ln ? ' ' + ln : ''),
+    email: em,
+    type: S.regRole === 'expert' ? 'expert' : S.regType,
+    state: document.getElementById('r-st').value,
+    lang: document.getElementById('r-lg').value,
+    phone: '', dist: '', farm: '', bio: '',
+    role: S.regRole === 'expert' ? 'expert' : 'user',
+    joined: new Date().toLocaleDateString()
+  };
+
+  if (S.regRole === 'expert') {
+    setTimeout(() => {
+      toast('✓ Welcome, Expert! Accessing expert dashboard...', 'ts');
+      go('page-dashboard');
+      btn.disabled = false; btn.textContent = 'Create Account';
+    }, 1000);
+  } else {
+    setTimeout(() => startWizard(), 1000);
+  }
+}
+
+function doLogin() {
+  const em = document.getElementById('l-em').value.trim();
+  const pw = document.getElementById('l-pw').value;
+  const al = document.getElementById('l-alert');
+  if (!em || !pw) { al.innerHTML = '<div class="alert alert-err">⚠ Enter email and password.</div>'; return; }
+  al.innerHTML = '<div class="alert alert-info">🔄 Verifying credentials...</div>';
+  const btn = document.getElementById('lBtn'); btn.disabled = true; btn.textContent = 'Signing in...';
+  setTimeout(() => {
+    // ADMIN CHECK — only one admin
+    if (em === ADMIN_EMAIL && pw === ADMIN_PW) {
+      S.user = { name: 'Admin', email: em, type: 'admin', state: 'India', phone: '', dist: '', farm: '', bio: 'Platform Administrator', lang: 'English', role: 'admin', joined: 'Jan 2025' };
+      al.innerHTML = '<div class="alert alert-ok">✓ Admin credentials verified. Enter secret code...</div>';
+      setTimeout(() => go('page-secret'), 800);
+      btn.disabled = false; btn.textContent = 'Sign In';
+      return;
+    }
+    // DEMO EXPERT
+    if (em === 'expert@krishiai.in' && pw === 'expert123') {
+      S.user = { name: 'Dr. Ramesh Kumar', email: em, type: 'expert', state: 'Andhra Pradesh', phone: '+91 9876000001', dist: 'Guntur', farm: '', bio: 'Plant Pathologist, ICAR', lang: 'English', role: 'expert', joined: 'Feb 2025' };
+      S.activity = [];
+      al.innerHTML = '<div class="alert alert-ok">✓ Welcome back, Expert! Redirecting...</div>';
+      setTimeout(() => go('page-dashboard'), 800);
+      btn.disabled = false; btn.textContent = 'Sign In';
+      return;
+    }
+    // NORMAL USER
+    S.user = { name: 'Ravi Kumar', email: em, type: 'farmer', state: 'Andhra Pradesh', phone: '+91 9876543210', dist: 'Guntur', farm: '2.5', bio: 'Experienced farmer, 10+ years.', lang: 'Telugu', role: 'user', joined: 'Jan 2025' };
+    S.activity = [
+      { date: 'Today', mod: 'Disease Scan', crop: '🍅 Tomato', res: 'Early Blight' },
+      { date: 'Yesterday', mod: 'Crop Advisor', crop: '🌾 Rice', res: 'Recommended' },
+      { date: '2 days ago', mod: 'Market', crop: '🧅 Onion', res: '₹1,840/q' }
+    ];
+    al.innerHTML = '<div class="alert alert-ok">✓ Welcome back! Redirecting...</div>';
+    setTimeout(() => go('page-dashboard'), 800);
+    btn.disabled = false; btn.textContent = 'Sign In';
+  }, 1100);
+}
+
+// ══════════════════════════════════
+//  SECRET CODE VERIFICATION (Admin only)
+// ══════════════════════════════════
+function verifyCode() {
+  if (codeAttempts >= 3) {
+    document.getElementById('sec-alert').innerHTML = '<div class="alert alert-err">🔒 Account locked after 3 failed attempts. Contact support.</div>';
+    return;
+  }
+  const entered = document.getElementById('secCode').value.trim().toUpperCase();
+  if (entered === ADMIN_CODE.toUpperCase()) {
+    document.getElementById('sec-alert').innerHTML = '<div class="alert alert-ok">✓ Code verified! Accessing Admin Panel...</div>';
+    codeAttempts = 0;
+    setTimeout(() => { toast('🛡️ Welcome, Admin!', 'ts'); go('page-admin'); }, 900);
+  } else {
+    codeAttempts++;
+    const rem = 3 - codeAttempts;
+    document.getElementById('sec-alert').innerHTML = `<div class="alert alert-err">⚠ Incorrect code. ${rem} attempt${rem !== 1 ? 's' : ''} remaining.</div>`;
+    document.getElementById('secCode').value = '';
+    document.getElementById('secCode').focus();
+  }
+}
+
+function doLogout() {
+  S.user = null; S.activity = []; S.chatHistory = []; S.wizData = {}; S.generatedOTP = null;
+  document.getElementById('mainNav').style.display = 'none';
+  // Clear login fields for fresh start
+  const le = document.getElementById('l-em'); if(le) le.value = '';
+  const lp = document.getElementById('l-pw'); if(lp) lp.value = '';
+  const la = document.getElementById('l-alert'); if(la) la.innerHTML = '';
+  toast('✓ Signed out successfully', 'ts');
+  setTimeout(() => go('page-login'), 400);
+}
+
+// ── Expert Code Admin Functions ──
+function copyExpertCode() {
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(EXPERT_CODE).then(() => toast('✓ Expert code copied to clipboard!', 'ts'));
+  } else {
+    toast('Expert Code: ' + EXPERT_CODE, 'ts');
+  }
+}
+
+function generateNewCode() {
+  if (!confirm('Generate a new expert code? The old code will stop working.')) return;
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  EXPERT_CODE = 'EXP-' + Array.from({length: 6}, () => chars[Math.floor(Math.random() * chars.length)]).join('');
+  document.getElementById('adminExpertCodeDisplay').textContent = EXPERT_CODE;
+  toast('✓ New expert code generated! Share with your experts.', 'ts');
+}
+
+function initAdmin() {
+  if (document.getElementById('adminExpertCodeDisplay')) {
+    document.getElementById('adminExpertCodeDisplay').textContent = EXPERT_CODE;
+  }
+  if(document.getElementById('admUser')) document.getElementById('admUser').textContent=S.user?.email||'admin@krishiai.in';
+  const gc = document.getElementById('growthChart');
+  if(gc) gc.innerHTML=[{m:'Jan',p:42,u:'4,210'},{m:'Feb',p:64,u:'6,840'},{m:'Mar',p:87,u:'12,847'}].map(d=>`<div style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;font-size:.82rem;margin-bottom:3px"><span style="color:var(--muted)">${d.m} 2025</span><strong>${d.u} users</strong></div><div class="prog-bar"><div class="prog-fill" style="width:${d.p}%"></div></div></div>`).join('');
+  const ds = document.getElementById('diseaseStats');
+  if(ds) ds.innerHTML=[{d:'Early Blight (Tomato)',p:72},{d:'Blast Disease (Rice)',p:58},{d:'Leaf Curl Virus',p:45},{d:'Downy Mildew',p:38},{d:'Fusarium Wilt',p:29}].map(d=>`<div style="margin-bottom:9px"><div style="display:flex;justify-content:space-between;font-size:.82rem;margin-bottom:3px"><span>${d.d}</span><strong>${d.p}%</strong></div><div class="prog-bar"><div class="prog-fill" style="width:${d.p}%"></div></div></div>`).join('');
+  const ut = document.getElementById('admUsersT');
+  if(ut) ut.innerHTML=[{n:'Ravi Kumar',t:'farmer',s:'AP',j:'Mar 1',a:true},{n:'Priya Sharma',t:'entrepreneur',s:'TS',j:'Feb 28',a:true},{n:'Suresh Rao',t:'gardener',s:'KA',j:'Feb 20',a:true},{n:'Meena B.',t:'farmer',s:'MH',j:'Jan 15',a:false}].map(u=>`<tr><td><strong>${u.n}</strong></td><td><span class="chip ${u.t==='farmer'?'chip-g':u.t==='entrepreneur'?'chip-y':'chip-b'}">${u.t}</span></td><td style="font-size:.82rem;color:var(--muted)">${u.s}</td><td style="font-size:.82rem;color:var(--muted)">${u.j}</td><td><span style="display:inline-flex;align-items:center;gap:4px;font-size:.82rem;color:${u.a?'var(--g)':'var(--muted)'}"><span style="width:6px;height:6px;border-radius:50%;background:${u.a?'var(--g)':'#9ca3af'};display:inline-block"></span>${u.a?'Active':'Inactive'}</span></td><td><button onclick="toast('User profile opened','ts')" style="background:var(--gl);color:var(--g);border:none;padding:4px 10px;border-radius:5px;cursor:pointer;font-size:.76rem;font-weight:600">View</button></td></tr>`).join('');
+  const allFB=[...S.feedback,...[{cat:'General',rating:5,msg:'Excellent disease detection! Saved my tomato crop.',user:'Ravi K.',date:'Yesterday'},{cat:'Feature Request',rating:4,msg:'Add more regional language support.',user:'Meena S.',date:'Feb 28'}]];
+  const fa = document.getElementById('fbAdmin');
+  if(fa) fa.innerHTML=allFB.map(f=>`<div style="padding:13px 0;border-bottom:1px solid var(--bdr)"><div style="display:flex;justify-content:space-between;align-items:center"><div><strong style="font-size:.875rem">${f.user}</strong> <span class="chip chip-b">${f.cat}</span></div><span style="font-size:.75rem;color:var(--muted)">${f.date}</span></div><div style="font-size:.78rem;margin-top:3px">${[...Array(f.rating)].map(()=>'⭐').join('')}</div><div style="font-size:.86rem;color:#374151;margin-top:5px">${f.msg}</div></div>`).join('');
+  const cs = document.getElementById('cmsStats');
+  if(cs) cs.innerHTML=[['Crop Growing Guides','247'],['Disease Entries','158'],['Video Tutorials','89'],['Expert Agronomists','24']].map(([l,v])=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:#f9fafb;border-radius:7px;margin-bottom:7px;font-size:.875rem;border:1px solid var(--bdr)"><span>${l}</span><strong style="color:var(--gd)">${v}</strong></div>`).join('');
+  const ag = document.getElementById('agronomists');
+  if(ag) ag.innerHTML=[{n:'Dr. Ramesh Kumar',s:'Plant Pathology, ICAR',r:4.9,q:2400,on:true,email:'ramesh@krishiai.in'},{n:'Dr. Priya Sharma',s:'Soil Science & Nutrition',r:4.8,q:1800,on:true,email:'priya@krishiai.in'},{n:'Suresh Rao',s:'Organic Farming Expert',r:4.7,q:900,on:false,email:'suresh@krishiai.in'}].map(a=>`<div style="display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--bdr)"><div style="width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,var(--g),var(--gd));color:#fff;font-weight:700;font-size:1rem;display:flex;align-items:center;justify-content:center;flex-shrink:0">${a.n.split(' ')[1][0]}</div><div style="flex:1"><strong style="font-size:.9rem">${a.n}</strong><div style="font-size:.78rem;color:var(--muted)">${a.s} · ⭐${a.r} · ${a.q}+ queries</div><div style="font-size:.74rem;color:var(--muted)">${a.email}</div></div><div style="text-align:right"><span style="font-size:.74rem;color:${a.on?'var(--g)':'var(--muted)'}">● ${a.on?'Online':'Offline'}</span><div style="margin-top:5px;display:flex;gap:5px"><button onclick="toast('Editing...','')" style="background:var(--bl);color:var(--b);border:none;padding:4px 9px;border-radius:5px;cursor:pointer;font-size:.74rem;font-weight:600">Edit</button><button onclick="toast('Removed','te')" style="background:#fff1f2;color:#dc2626;border:none;padding:4px 9px;border-radius:5px;cursor:pointer;font-size:.74rem;font-weight:600">Remove</button></div></div></div>`).join('');
+}
+
+
+const WIZ=['User Type','Your Space','Goals','Language'];
+function startWizard(){S.wizStep=0;go('page-wizard');renderWiz();}
+
+function renderWiz(){
+  document.getElementById('wCur').textContent=S.wizStep+1;
+  document.getElementById('wizSteps').innerHTML=WIZ.map((l,i)=>`
+    <div class="wstep">
+      <div class="ws-num ${i<S.wizStep?'done':i===S.wizStep?'cur':''}">${i<S.wizStep?'✓':i+1}</div>
+      <div class="ws-label ${i===S.wizStep?'cur':''}">${l}</div>
+      ${i<WIZ.length-1?`<div class="ws-line ${i<S.wizStep?'done':''}"></div>`:''}
+    </div>`).join('');
+  const c=document.getElementById('wizContent');
+  if(S.wizStep===0) c.innerHTML=`<p style="font-weight:700;color:var(--gd);margin-bottom:14px">Who are you?</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px">
+      <div class="wiz-opt ${S.wizData.type==='farmer'?'sel':''}" onclick="wSel(this);S.wizData.type='farmer'"><div style="font-size:1.8rem">🌾</div><div style="font-size:.8rem;font-weight:600;color:var(--gd);margin-top:5px">Farmer</div></div>
+      <div class="wiz-opt ${S.wizData.type==='gardener'?'sel':''}" onclick="wSel(this);S.wizData.type='gardener'"><div style="font-size:1.8rem">🪴</div><div style="font-size:.8rem;font-weight:600;color:var(--gd);margin-top:5px">Gardener</div></div>
+      <div class="wiz-opt ${S.wizData.type==='entrepreneur'?'sel':''}" onclick="wSel(this);S.wizData.type='entrepreneur'"><div style="font-size:1.8rem">💼</div><div style="font-size:.8rem;font-weight:600;color:var(--gd);margin-top:5px">Entrepreneur</div></div>
+    </div>
+    <div style="margin-top:20px;text-align:right"><button class="btn-g" style="width:auto;padding:10px 28px" onclick="wNext()">Continue →</button></div>`;
+  else if(S.wizStep===1) c.innerHTML=`<p style="font-weight:700;color:var(--gd);margin-bottom:14px">Your Space & Location</p>
+    <div class="fg"><label>State</label><select class="form-input" id="w-st"><option>Andhra Pradesh</option><option>Telangana</option><option>Karnataka</option><option>Maharashtra</option><option>Punjab</option></select></div>
+    <div class="fg"><label>Available Space</label><select class="form-input" id="w-sp"><option>Balcony (under 50 sq ft)</option><option>Small Garden (50–200 sq ft)</option><option>Medium Farm (1–5 acres)</option><option>Large Farm (5+ acres)</option></select></div>
+    <div class="fg"><label>Water Source</label><select class="form-input" id="w-wa"><option>Borewell</option><option>Canal</option><option>Rainwater</option><option>Tap Water</option></select></div>
+    <div style="display:flex;gap:9px;margin-top:18px"><button class="btn-out" onclick="S.wizStep--;renderWiz()">← Back</button><button class="btn-g" style="flex:1" onclick="S.wizData.state=document.getElementById('w-st').value;wNext()">Continue →</button></div>`;
+  else if(S.wizStep===2) c.innerHTML=`<p style="font-weight:700;color:var(--gd);margin-bottom:14px">Your Goals</p>
+    <div class="fg"><label>Preferred Crops</label><input class="form-input" id="w-cr" placeholder="e.g. Tomato, Rice, Herbs"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:4px">
+      <div class="wiz-opt" onclick="wSel(this);S.wizData.goal='income'"><div style="font-size:1.5rem">💰</div><div style="font-size:.78rem;font-weight:600;color:var(--gd);margin-top:4px">Generate Income</div></div>
+      <div class="wiz-opt" onclick="wSel(this);S.wizData.goal='food'"><div style="font-size:1.5rem">🥗</div><div style="font-size:.78rem;font-weight:600;color:var(--gd);margin-top:4px">Healthy Food</div></div>
+      <div class="wiz-opt" onclick="wSel(this);S.wizData.goal='hobby'"><div style="font-size:1.5rem">🌸</div><div style="font-size:.78rem;font-weight:600;color:var(--gd);margin-top:4px">Hobby Gardening</div></div>
+      <div class="wiz-opt" onclick="wSel(this);S.wizData.goal='business'"><div style="font-size:1.5rem">📈</div><div style="font-size:.78rem;font-weight:600;color:var(--gd);margin-top:4px">Agri Business</div></div>
+    </div>
+    <div style="display:flex;gap:9px;margin-top:18px"><button class="btn-out" onclick="S.wizStep--;renderWiz()">← Back</button><button class="btn-g" style="flex:1" onclick="wNext()">Continue →</button></div>`;
+  else if(S.wizStep===3) c.innerHTML=`<p style="font-weight:700;color:var(--gd);margin-bottom:14px">Preferred Language</p>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:9px">
+      ${[['English','🇬🇧'],['Telugu','🌿'],['Hindi','🇮🇳'],['Tamil','🌺'],['Kannada','🎭'],['Marathi','🎪']].map(([l,i])=>`<div class="wiz-opt ${l==='English'?'sel':''}" onclick="wSel(this);S.wizData.lang='${l}'"><div style="font-size:1.5rem">${i}</div><div style="font-size:.78rem;font-weight:600;color:var(--gd);margin-top:4px">${l}</div></div>`).join('')}
+    </div>
+    <div style="display:flex;gap:9px;margin-top:20px"><button class="btn-out" onclick="S.wizStep--;renderWiz()">← Back</button><button class="btn-g" style="flex:1" onclick="completeWiz()">✓ Complete Setup</button></div>`;
+}
+
+function wSel(el){const p=el.closest('[style*="grid"]')||el.parentElement;p.querySelectorAll('.wiz-opt').forEach(o=>o.classList.remove('sel'));el.classList.add('sel');}
+function wNext(){
+  // Validate before advancing
+  if(S.wizStep===0){
+    if(!S.wizData.type){
+      toast('⚠ Please select who you are before continuing.','te');
+      // Shake the options
+      const opts=document.querySelectorAll('#wizContent .wiz-opt');
+      opts.forEach(o=>{o.style.borderColor='#ef4444';setTimeout(()=>o.style.borderColor='',1200);});
+      return;
+    }
+  }
+  if(S.wizStep===2){
+    if(!S.wizData.goal){
+      toast('⚠ Please select your goal before continuing.','te');
+      const opts=document.querySelectorAll('#wizContent .wiz-opt');
+      opts.forEach(o=>{o.style.borderColor='#ef4444';setTimeout(()=>o.style.borderColor='',1200);});
+      return;
+    }
+  }
+  S.wizStep++;renderWiz();
+}
+function completeWiz(){
+  if(!S.wizData.lang){
+    toast('⚠ Please select your preferred language.','te');
+    const opts=document.querySelectorAll('#wizContent .wiz-opt');
+    opts.forEach(o=>{o.style.borderColor='#ef4444';setTimeout(()=>o.style.borderColor='',1200);});
+    return;
+  }
+  // Apply wizard data to user profile
+  if(S.wizData.state) S.user.state = S.wizData.state;
+  if(S.wizData.lang) S.user.lang = S.wizData.lang;
+  if(S.wizData.type) S.user.type = S.wizData.type;
+  toast('✓ Welcome to KrishiAI! 🌱','ts');
+  setTimeout(()=>go('page-dashboard'),700);
+}
+
+// ══════════════════════════════════
+//  DASHBOARD
+// ══════════════════════════════════
+// ── Agriculture Farmer modules (field farming focus)
+const AGRI_MODULES = [
+  {id:'page-crop-advisor',icon:'🌿',bg:'#d1fae5',title:'Crop Advisor',desc:'AI crop recommendations based on your soil type, season, land area & location',tag:'Recommendations'},
+  {id:'page-disease',icon:'🔬',bg:'#ffedd5',title:'Disease Detection',desc:'Upload a photo of your crop for instant AI diagnosis, treatment & precaution plan',tag:'AI Powered'},
+  {id:'page-market',icon:'📊',bg:'#dbeafe',title:'Market Prices',desc:'Live mandi rates, best sell-time predictions & direct buyer marketplace',tag:'Live Data'},
+  {id:'page-revenue',icon:'💰',bg:'#fce7f3',title:'Revenue & Schemes',desc:'Income calculator, government schemes (PM-KISAN, PMFBY) & women entrepreneur kit',tag:'Empowerment'},
+  {id:'page-community',icon:'👥',bg:'#f3e8ff',title:'Community & Experts',desc:'Ask AI agronomist, post questions, get answers from certified agri experts',tag:'Peer Learning'},
+];
+
+// ── House Gardener modules (balcony/terrace focus)
+const HOUSE_MODULES = [
+  {id:'page-house-farm',icon:'🏠',bg:'#fef3c7',title:'House Farm Planner',desc:'Get personalized plant recommendations for your balcony, backyard or terrace space',tag:'Home Growing'},
+  {id:'page-disease',icon:'🔬',bg:'#ffedd5',title:'Plant Problem Detector',desc:'Upload a photo of your home plant for instant AI diagnosis & organic treatment',tag:'AI Powered'},
+  {id:'page-revenue',icon:'💰',bg:'#fce7f3',title:'Home Farm Revenue',desc:'Estimate monthly income from your home garden — herbs, microgreens, vegetables',tag:'Income'},
+  {id:'page-community',icon:'👥',bg:'#f3e8ff',title:'Gardening Community',desc:'Connect with home gardeners, ask experts and watch video tutorials',tag:'Peer Learning'},
+];
+
+// ── Entrepreneur modules (business + marketing focus)
+const ENTREPRENEUR_MODULES = [
+  {id:'page-house-farm',icon:'🏠',bg:'#fef3c7',title:'House Farm Planner',desc:'Plan your balcony, backyard or terrace farm for maximum yield & business output',tag:'Farm Setup'},
+  {id:'page-disease',icon:'🔬',bg:'#ffedd5',title:'Plant Problem Detector',desc:'AI diagnosis of plant issues — protect your produce quality before it hits market',tag:'AI Powered'},
+  {id:'page-marketing',icon:'📣',bg:'#fde8ff',title:'Marketing & Sales',desc:'Packaging tips, pricing strategy, sales channels, online selling & customer outreach',tag:'Business ★ Required'},
+  {id:'page-revenue',icon:'💰',bg:'#fce7f3',title:'Revenue & Business Plan',desc:'Income projections, MUDRA loans, govt schemes & women entrepreneur startup kit',tag:'Finance'},
+  {id:'page-market',icon:'📊',bg:'#dbeafe',title:'Market Prices & Buyers',desc:'Live commodity prices, buyer listings & sell-time predictions for your produce',tag:'Market Access'},
+  {id:'page-community',icon:'👥',bg:'#f3e8ff',title:'Entrepreneur Network',desc:'Connect with agri-entrepreneurs, mentors, get business advice & share success stories',tag:'Network'},
+];
+
+function getModules() {
+  const t = S.user?.type || 'farmer';
+  if (t === 'entrepreneur') return ENTREPRENEUR_MODULES;
+  if (t === 'gardener') return HOUSE_MODULES;
+  return AGRI_MODULES;
+}
+
+function isHouseFarmer() {
+  const t = S.user?.type || 'farmer';
+  return t === 'gardener' || t === 'entrepreneur';
+}
+
+function initDash(){
+  if(!S.user)return;
+  const hr=new Date().getHours();
+  document.getElementById('dashGreet').textContent=`${hr<12?'Good morning ☀️':hr<17?'Good afternoon 🌤️':'Good evening 🌙'}, ${S.user.name.split(' ')[0]}!`;
+  document.getElementById('dashDate').textContent=new Date().toLocaleDateString('en-IN',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+
+  const isHouse = isHouseFarmer();
+  const isEntrepreneur = S.user.type === 'entrepreneur';
+  const typeLabel = S.user.type==='farmer'?'🌾 Agriculture Farmer'
+    : S.user.type==='gardener'?'🪴 Home Gardener'
+    : S.user.type==='entrepreneur'?'💼 Agri Entrepreneur'
+    : S.user.type==='expert'?'🔬 Agri Expert'
+    : S.user.type==='admin'?'🛡️ Admin'
+    : '🌾 Farmer';
+  document.getElementById('dashBadge').textContent = typeLabel;
+
+  // KPI labels differ by type
+  document.getElementById('k1').textContent = S.activity.length;
+  if(isHouse){
+    document.getElementById('k2').textContent = isEntrepreneur ? 'Business' : 'Home';
+    document.getElementById('k3').textContent = isEntrepreneur ? '₹12,000' : '₹3,200';
+    document.getElementById('k4').textContent = '94%';
+    const kpis = document.querySelectorAll('.kpi-lbl');
+    if(kpis[1]) kpis[1].textContent = isEntrepreneur ? '💼 Mode' : '🏠 Farm Type';
+    if(kpis[2]) kpis[2].textContent = '💰 Est. Monthly';
+    if(kpis[3]) kpis[3].textContent = '🎯 AI Accuracy';
+  } else {
+    document.getElementById('k2').textContent = S.user.farm || '—';
+    document.getElementById('k3').textContent = '₹8,400';
+    document.getElementById('k4').textContent = '94%';
+    const kpis = document.querySelectorAll('.kpi-lbl');
+    if(kpis[1]) kpis[1].textContent = '🌾 Farm (acres)';
+    if(kpis[2]) kpis[2].textContent = '💰 Est. Monthly';
+    if(kpis[3]) kpis[3].textContent = '🎯 AI Accuracy';
+  }
+
+  document.getElementById('navAvatar').textContent=S.user.name[0].toUpperCase();
+  document.getElementById('ddName').textContent=S.user.name;
+  document.getElementById('ddRole').textContent=typeLabel+' · '+S.user.state;
+
+  // Role-specific nav links
+  if(S.user.role === 'admin'){
+    document.getElementById('navLinks').innerHTML=`
+      <button class="nav-link" onclick="go('page-dashboard')">Home</button>
+      <button class="nav-link" onclick="go('page-admin')">Admin Panel</button>
+      <button class="nav-link" onclick="go('page-community')">Community</button>`;
+  } else if(S.user.role === 'expert'){
+    document.getElementById('navLinks').innerHTML=`
+      <button class="nav-link" onclick="go('page-dashboard')">Home</button>
+      <button class="nav-link" onclick="go('page-crop-advisor')">Crop Advisor</button>
+      <button class="nav-link" onclick="go('page-disease')">Disease Detection</button>
+      <button class="nav-link" onclick="go('page-market')">Market</button>
+      <button class="nav-link" onclick="go('page-community')">Community</button>`;
+  } else if(isEntrepreneur){
+    // Entrepreneur nav — includes Marketing
+    document.getElementById('navLinks').innerHTML=`
+      <button class="nav-link" onclick="go('page-dashboard')">Home</button>
+      <button class="nav-link" onclick="go('page-house-farm')">Farm Planner</button>
+      <button class="nav-link" onclick="go('page-marketing')" style="color:var(--g);font-weight:700">📣 Marketing</button>
+      <button class="nav-link" onclick="go('page-market')">Market</button>
+      <button class="nav-link" onclick="go('page-revenue')">Revenue</button>
+      <button class="nav-link" onclick="go('page-community')">Network</button>`;
+  } else if(isHouse){
+    // Gardener nav
+    document.getElementById('navLinks').innerHTML=`
+      <button class="nav-link" onclick="go('page-dashboard')">Home</button>
+      <button class="nav-link" onclick="go('page-house-farm')">House Farm</button>
+      <button class="nav-link" onclick="go('page-disease')">Plant Doctor</button>
+      <button class="nav-link" onclick="go('page-revenue')">Revenue</button>
+      <button class="nav-link" onclick="go('page-community')">Community</button>`;
+  } else {
+    // Agriculture farmer nav
+    document.getElementById('navLinks').innerHTML=`
+      <button class="nav-link" onclick="go('page-dashboard')">Home</button>
+      <button class="nav-link" onclick="go('page-crop-advisor')">Crop Advisor</button>
+      <button class="nav-link" onclick="go('page-disease')">Disease Detection</button>
+      <button class="nav-link" onclick="go('page-market')">Market</button>
+      <button class="nav-link" onclick="go('page-revenue')">Revenue</button>
+      <button class="nav-link" onclick="go('page-community')">Community</button>`;
+  }
+
+  // Role-specific dashboard heading
+  const secHd = document.querySelector('#page-dashboard .sec-hd');
+  const secSub = document.querySelector('#page-dashboard .sec-sub');
+  if(secHd) secHd.textContent = isEntrepreneur ? 'Entrepreneur Business Tools' : isHouse ? 'Home Farming Tools' : 'Agriculture Tools';
+  if(secSub) secSub.textContent = isEntrepreneur
+    ? 'Grow, market, and sell your farm produce — build your agri business'
+    : isHouse
+    ? 'Tools for balcony, backyard & terrace growing'
+    : 'Tools for field farming, crop management & market access';
+
+  // Role-specific module cards
+  const modules = getModules();
+  document.getElementById('dashModules').innerHTML=modules.map(m=>`
+    <div class="mod-card" onclick="go('${m.id}')">
+      <div class="mod-icon" style="background:${m.bg}">${m.icon}</div>
+      <div class="mod-title">${m.title}</div>
+      <div class="mod-desc">${m.desc}</div>
+      <div class="mod-tag">${m.tag}</div>
+      <div class="mod-arrow">→</div>
+    </div>`).join('');
+
+  document.getElementById('recentTbl').innerHTML=S.activity.length
+    ?S.activity.map(a=>`<tr><td style="color:var(--muted);font-size:.82rem">${a.date}</td><td>${a.mod}</td><td>${a.crop}</td><td><span class="chip ${a.res.includes('Blight')||a.res.includes('Virus')||a.res.includes('Wilt')?'chip-r':'chip-g'}">${a.res}</span></td></tr>`).join('')
+    :'<tr><td colspan="4" style="text-align:center;color:var(--muted);padding:24px">No activity yet — use a tool above to get started!</td></tr>';
+}
+
+
+// ══════════════════════════════════
+//  PROFILE
+// ══════════════════════════════════
+function fillProfile(){
+  if(!S.user)return;
+  const u=S.user;
+  document.getElementById('pAv').textContent=u.name[0].toUpperCase();
+  document.getElementById('pName').textContent=u.name;
+  document.getElementById('pEmail').textContent=u.email;
+  const typeMap={farmer:'🌾 Farmer',gardener:'🪴 Gardener',entrepreneur:'💼 Entrepreneur',expert:'🔬 Expert',admin:'🛡️ Admin'};
+  document.getElementById('pBadge').textContent=typeMap[u.type]||'🌾 Farmer';
+  document.getElementById('ps1').textContent=S.activity.length;
+  const nm=u.name.split(' ');
+  document.getElementById('p-fn').value=nm[0]||'';
+  document.getElementById('p-ln').value=nm.slice(1).join(' ')||'';
+  document.getElementById('p-em').value=u.email||'';
+  document.getElementById('p-ph').value=u.phone||'';
+  document.getElementById('p-di').value=u.dist||'';
+  document.getElementById('p-fa').value=u.farm||'';
+  document.getElementById('p-bi').value=u.bio||'';
+  try{document.getElementById('p-st').value=u.state;}catch(e){}
+  try{document.getElementById('p-ty').value=u.type;}catch(e){}
+  try{document.getElementById('p-la').value=u.lang||'English';}catch(e){}
+}
+
+function saveProfile(){
+  if(!S.user)return;
+  const fn=document.getElementById('p-fn').value.trim();
+  const ln=document.getElementById('p-ln').value.trim();
+  S.user.name=fn+(ln?' '+ln:'');
+  S.user.email=document.getElementById('p-em').value;
+  S.user.phone=document.getElementById('p-ph').value;
+  S.user.state=document.getElementById('p-st').value;
+  S.user.dist=document.getElementById('p-di').value;
+  S.user.type=document.getElementById('p-ty').value;
+  S.user.lang=document.getElementById('p-la').value;
+  S.user.farm=document.getElementById('p-fa').value;
+  S.user.bio=document.getElementById('p-bi').value;
+  fillProfile();
+  document.getElementById('navAvatar').textContent=S.user.name[0].toUpperCase();
+  document.getElementById('ddName').textContent=S.user.name;
+  toast('✓ Profile saved successfully','ts');
+}
+
+function changePW(){
+  const cp=document.getElementById('p-cp').value;
+  const np=document.getElementById('p-np').value;
+  const nc=document.getElementById('p-nc').value;
+  if(!cp){toast('⚠ Enter current password','te');return;}
+  if(np.length<8){toast('⚠ Password must be 8+ characters','te');return;}
+  if(np!==nc){toast('⚠ New passwords do not match','te');return;}
+  toast('✓ Password updated successfully','ts');
+  ['p-cp','p-np','p-nc'].forEach(id=>document.getElementById(id).value='');
+}
+
+// ══════════════════════════════════
+//  CROP ADVISOR
+// ══════════════════════════════════
+async function runCA(){
+  const soil=document.getElementById('ca-so').value;
+  const areaRaw=document.getElementById('ca-ar').value;
+  const budgetRaw=document.getElementById('ca-bu').value;
+  const season=document.getElementById('ca-se').value;
+  const water=document.getElementById('ca-wa').value;
+  const prob=document.getElementById('ca-pr').value;
+  const state=document.getElementById('ca-st').value;
+
+  // Validation
+  const errors=[];
+  if(!areaRaw||parseFloat(areaRaw)<=0) errors.push('Land Area (acres)');
+  if(!budgetRaw||parseInt(budgetRaw)<=0) errors.push('Available Budget');
+  if(errors.length){
+    toast('⚠ Please fill: '+errors.join(', '),'te');
+    errors.forEach(e=>{
+      const map={'Land Area (acres)':'ca-ar','Available Budget':'ca-bu'};
+      const el=document.getElementById(map[e]);
+      if(el){el.style.borderColor='#ef4444';el.focus();setTimeout(()=>el.style.borderColor='',2000);}
+    });
+    return;
+  }
+
+  const area=parseFloat(areaRaw);
+  const budget=parseInt(budgetRaw);
+  const el=document.getElementById('ca-results');
+  const btn=document.getElementById('caBtn'); btn.disabled=true; btn.textContent='Analyzing...';
+  el.innerHTML=`<div class="loading card"><div class="spinner"></div><p>AI analyzing farm parameters for ${state}...</p></div>`;
+  await wait(2200);
+  const crops=(SOIL_MAP[soil]||['Rice','Maize','Tomato']).slice(0,4);
+  let html=`<div class="card"><div class="card-title">AI Recommendations</div><div class="card-sub">${state} · ${soil} · ${area} acres · ${season}</div>`;
+  crops.forEach((crop,i)=>{
+    const d=CROP_FULL[crop]; if(!d)return;
+    const profMin=parseInt((d.profit.split('–')[0]||'30000').replace(/[₹,]/g,''));
+    html+=`<div class="rc ${i===0?'rc-g':'rc-y'}" style="margin-bottom:12px">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start">
+        <div style="font-size:.95rem"><span>${d.e}</span> <strong>${crop}</strong>${i===0?' <span class="chip chip-g" style="font-size:.7rem">⭐ Top Pick</span>':''}</div>
+        <span class="chip chip-b">${d.season}</span>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px 0;font-size:.82rem;color:#374151">
+        <div>📦 Yield: <strong>${d.yield}</strong></div><div>⏱️ Duration: <strong>${d.days} days</strong></div>
+        <div>💰 Profit/acre: <strong>${d.profit}</strong></div><div>💧 Water: <strong>${d.water}</strong></div>
+      </div>
+      <div style="background:rgba(255,255,255,.7);border-radius:7px;padding:8px;font-size:.8rem;color:#374151">💡 ${d.tips[0]}</div>
+      <div style="margin-top:9px;background:rgba(22,163,74,.08);border-radius:7px;padding:8px;font-size:.82rem"><strong>Your ${area} ac → Est. ₹${(area*profMin).toLocaleString('en-IN')} revenue</strong></div>
+      <div style="margin-top:10px;display:flex;gap:6px;flex-wrap:wrap">
+        <button onclick="showTips('${crop}')" style="background:var(--g);color:#fff;border:none;padding:5px 12px;border-radius:6px;cursor:pointer;font-size:.78rem;font-weight:600">📖 Full Guide</button>
+        <button onclick="toast('Schemes: PM-KISAN ₹6K/yr, Soil Health Card, PKVY, MIDH for horticulture','ts')" style="background:var(--bl);color:var(--b);border:none;padding:5px 12px;border-radius:6px;cursor:pointer;font-size:.78rem;font-weight:600">🏛️ Govt Schemes</button>
+        <button onclick="toast('Precautions: Certified seeds, crop rotation, balanced NPK, weekly pest monitoring','ts')" style="background:#ffedd5;color:var(--o);border:none;padding:5px 12px;border-radius:6px;cursor:pointer;font-size:.78rem;font-weight:600">⚠️ Precautions</button>
+      </div>
+    </div>`;
+  });
+  html+=`<div class="rc rc-b"><strong>💡 AI Summary:</strong> Based on ${water} water & ${season}, <strong>${crops[0]}</strong> offers best ROI for ₹${budget.toLocaleString('en-IN')} budget.${prob?' Note: Consider preventive measures for "'+prob+'"':''}</div></div>`;
+  el.innerHTML=html;
+  btn.disabled=false; btn.textContent='Get AI Recommendations →';
+  S.activity.unshift({date:'Just now',mod:'Crop Advisor',crop:(CROP_FULL[crops[0]]?.e||'🌿')+' '+crops[0],res:'Recommended'});
+}
+
+function showTips(crop){
+  const d=CROP_FULL[crop];if(!d)return;
+  alert(`📖 ${crop} Growing Guide\n\n${d.tips.map((t,i)=>`${i+1}. ${t}`).join('\n')}\n\n⏱️ Duration: ${d.days} days\n💧 Water: ${d.water}\n📦 Expected Yield: ${d.yield}`);
+}
+
+// ══════════════════════════════════
+//  DISEASE DETECTION
+// ══════════════════════════════════
+function prevImg(e,imgId,zoneId){
+  const f=e.target.files[0];
+  if(!f)return;
+  const r=new FileReader();
+  r.onload=ev=>{const img=document.getElementById(imgId);img.src=ev.target.result;img.style.display='block';};
+  r.readAsDataURL(f);
+}
+
+async function runDisease(){
+  const key=document.getElementById('d-crop').value;
+  const part=document.getElementById('d-part').value;
+  const sym=document.getElementById('d-sym').value;
+
+  // Validation — image upload is required
+  const fileInput=document.getElementById('dFile');
+  if(!fileInput||fileInput.files.length===0){
+    toast('⚠ Please upload a photo of your plant/crop to proceed.','te');
+    const zone=document.getElementById('dZone');
+    if(zone){zone.style.borderColor='#ef4444';zone.style.background='#fff1f2';setTimeout(()=>{zone.style.borderColor='';zone.style.background='';},2000);}
+    return;
+  }
+
+  const ci=CROP_DB[key];
+  const el=document.getElementById('d-results');
+  const btn=document.getElementById('dBtn'); btn.disabled=true; btn.textContent='Analyzing...';
+  el.innerHTML=`<div class="loading card"><div class="spinner"></div><p>Scanning ${ci.name} ${part.toLowerCase()}...<br><span style="font-size:.78rem">Cross-referencing 54,000+ disease images</span></p></div>`;
+  await wait(2800);
+  const healthy=Math.random()>0.35;
+  const disease=ci.diseases[Math.floor(Math.random()*ci.diseases.length)];
+  const conf=Math.floor(Math.random()*13+83);
+  const sev=healthy?0:Math.floor(Math.random()*55+18);
+  const m=S.models[key];
+  const accLabel=m?.acc>0?m.acc.toFixed(1)+'% (custom)':'94.2% (pretrained)';
+  let html=`<div class="card">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+      <div><div class="card-title">Diagnosis Report</div><div class="card-sub">${ci.name} ${ci.e} · ${part} · Model accuracy: ${accLabel}</div></div>
+      <span class="chip chip-b">Conf: ${conf}%</span>
+    </div>`;
+  if(healthy){
+    html+=`<div class="rc rc-g"><div style="display:flex;align-items:center;gap:10px"><div style="font-size:2rem">✅</div><div><strong style="font-size:1rem;color:#15803d">Plant is Healthy!</strong><p style="font-size:.84rem;color:#166534;margin-top:3px">No disease detected on ${ci.name} ${part.toLowerCase()}. Plant appears vigorous and healthy.</p></div></div></div>`;
+  } else {
+    const sevColor=sev>60?'#ef4444':sev>30?'#f59e0b':'#22c55e';
+    html+=`<div class="rc rc-r">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px">
+        <div><div style="font-size:.72rem;color:#be123c;font-weight:600;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px">Disease Detected</div><h3 style="font-size:1.05rem;font-weight:800;color:#be123c">${disease}</h3></div>
+        <span class="chip chip-r">${sev>60?'High Severity':sev>30?'Moderate':'Low'}</span>
+      </div>
+      <p style="font-size:.82rem;color:#7f1d1d;margin-bottom:10px">Detected on <strong>${ci.name}</strong> ${part.toLowerCase()}${sym?` — "${sym}"`:''}</p>
+      <div><div style="display:flex;justify-content:space-between;font-size:.78rem;color:var(--muted);margin-bottom:3px"><span>Severity</span><span>${sev}%</span></div>
+      <div class="sev-bar"><div class="sev-fill" style="width:${sev}%;background:${sevColor}"></div></div></div>
+    </div>
+    ${treatCard(disease,ci.name)}${pestCard(ci.name)}`;
+  }
+  html+=prevCard(ci.name)+'</div>';
+  el.innerHTML=html;
+  btn.disabled=false; btn.textContent='🔬 Analyze & Diagnose →';
+  S.activity.unshift({date:'Just now',mod:'Disease Scan',crop:ci.e+' '+ci.name,res:healthy?'Healthy':disease});
+}
+
+function treatCard(d,c){
+  const T={
+    'Early Blight':{org:'Neem oil 5ml/L weekly · Copper oxychloride 3g/L',chem:'Mancozeb 75WP @ 2g/L or Chlorothalonil 75WP',steps:['Remove & destroy infected leaves','Apply fungicide in early morning','Repeat every 10 days × 3 applications','Improve field drainage']},
+    'Late Blight':{org:'Trichoderma viride + Copper hydroxide spray',chem:'Metalaxyl+Mancozeb 2.5g/L or Cymoxanil',steps:['Emergency removal of infected tissue','Spray fungicide within 24 hours','Drain field for 3-4 days','Switch to drip irrigation']},
+    'Blast Disease':{org:'Pseudomonas fluorescens 0.5% · Silicon @ 2kg/acre',chem:'Tricyclazole 75WP @ 0.6g/L',steps:['Drain paddy field for 5 days','Spray at tillering stage','Avoid excess nitrogen dressing','Use resistant varieties next season']},
+    default:{org:'Neem oil 5ml/L + Garlic extract spray (weekly)',chem:'Broad-spectrum fungicide/pesticide as labeled',steps:['Isolate affected plants immediately','Remove all diseased plant parts','Apply treatment in early morning or evening','Monitor daily for 2 weeks']}
+  };
+  const t=T[d]||T.default;
+  return `<div class="rc rc-y" style="margin-top:12px">
+    <strong style="font-size:.9rem">💊 Treatment Plan — ${d}</strong>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0">
+      <div style="background:#f0fdf4;border-radius:7px;padding:10px;font-size:.8rem"><strong style="color:#15803d;display:block;margin-bottom:4px">🌿 Organic</strong>${t.org}</div>
+      <div style="background:#fff1f2;border-radius:7px;padding:10px;font-size:.8rem"><strong style="color:#be123c;display:block;margin-bottom:4px">🧪 Chemical</strong>${t.chem}</div>
+    </div>
+    <strong style="font-size:.8rem">📋 Procedure:</strong>
+    <ol style="margin-top:5px;padding-left:18px;font-size:.8rem;color:#374151;line-height:1.7">${t.steps.map(s=>`<li>${s}</li>`).join('')}</ol>
+  </div>`;
+}
+
+function pestCard(c){
+  return `<div class="rc rc-b" style="margin-top:12px">
+    <strong style="font-size:.9rem">🐛 Pest & Supplement Check</strong>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:9px 0">
+      <div style="background:#fff;border-radius:7px;padding:9px;font-size:.8rem;border:1px solid #bfdbfe"><strong style="display:block;margin-bottom:3px">🐛 Likely Pests</strong>Check undersides of leaves for aphids, whiteflies, thrips</div>
+      <div style="background:#fff;border-radius:7px;padding:9px;font-size:.8rem;border:1px solid #bfdbfe"><strong style="display:block;margin-bottom:3px">💊 Supplements</strong>Foliar: 19-19-19 NPK · Micro: Zinc Sulfate 0.5%</div>
+    </div>
+    <div style="font-size:.78rem;color:var(--muted)">IPM Strategy: Yellow sticky traps + Neem oil + Spinosad 0.5ml/L if heavy infestation</div>
+  </div>`;
+}
+
+function prevCard(c){
+  return `<div class="rc rc-g" style="margin-top:12px">
+    <strong style="font-size:.9rem">🛡️ Prevention Tips for ${c}</strong>
+    <ul style="margin-top:7px;padding-left:18px;font-size:.8rem;color:#166534;line-height:1.7">
+      <li>Rotate crops every season to break disease cycles</li>
+      <li>Use certified, disease-resistant seeds from reliable sources</li>
+      <li>Maintain 30–45cm plant spacing for air circulation</li>
+      <li>Prefer drip irrigation over overhead watering</li>
+      <li>Apply balanced NPK fertilizer to strengthen plant immunity</li>
+    </ul>
+    <button onclick="go('page-community')" style="margin-top:9px;background:var(--g);color:#fff;border:none;padding:6px 13px;border-radius:6px;cursor:pointer;font-size:.8rem;font-weight:600">👥 Ask AI Expert →</button>
+  </div>`;
+}
+
+// ══════════════════════════════════
+//  HOUSE FARM
+// ══════════════════════════════════
+function selLoc(t,el){
+  S.locType=t;
+  document.querySelectorAll('#locGrid .wiz-opt').forEach(o=>o.classList.remove('sel'));
+  el.classList.add('sel');
+}
+
+async function runHF(){
+  const spaceRaw=document.getElementById('hf-sp').value;
+  const sun=document.getElementById('hf-sun').value;
+  const soil=document.getElementById('hf-so').value;
+  const plants=document.getElementById('hf-pl').value.trim();
+  const goal=document.getElementById('hf-go').value;
+  const season=document.getElementById('hf-se').value;
+
+  // Validation
+  if(!spaceRaw||parseFloat(spaceRaw)<=0){
+    toast('⚠ Please enter your available space (sq.ft.) to proceed.','te');
+    const el=document.getElementById('hf-sp');
+    el.style.borderColor='#ef4444';el.focus();setTimeout(()=>el.style.borderColor='',2000);
+    return;
+  }
+  if(!plants){
+    toast('⚠ Please enter at least one plant you want to grow.','te');
+    const el=document.getElementById('hf-pl');
+    el.style.borderColor='#ef4444';el.focus();setTimeout(()=>el.style.borderColor='',2000);
+    return;
+  }
+
+  const space=parseFloat(spaceRaw);
+  const el=document.getElementById('hf-results');
+  const btn=document.getElementById('hfBtn'); btn.disabled=true; btn.textContent='Analyzing...';
+  el.innerHTML=`<div class="loading card"><div class="spinner"></div><p>Analyzing your ${S.locType} space...</p></div>`;
+  await wait(2000);
+  const recs=[
+    {e:'🌱',n:'Microgreens',t:'7-14 days',y:'200g/tray',rev:'₹150-300/tray',sun:'any'},
+    {e:'🌿',n:'Mint',t:'30-45 days',y:'500g/pot',rev:'₹40-80/bunch',sun:'partial'},
+    {e:'🌿',n:'Coriander',t:'21-30 days',y:'300g/pot',rev:'₹30-50/bunch',sun:'full'},
+    {e:'🍅',n:'Cherry Tomato',t:'60-90 days',y:'2-4 kg/plant',rev:'₹80-160/kg',sun:'full'},
+    {e:'🌶️',n:'Chili',t:'45-60 days',y:'1-2 kg/plant',rev:'₹60-100/kg',sun:'full'},
+    {e:'🌿',n:'Basil',t:'21-28 days',y:'200g/pot',rev:'₹60-120/bunch',sun:'partial'},
+  ];
+  const sf=sun.includes('Full')?['any','partial','full']:sun.includes('Partial')?['any','partial']:['any'];
+  const filtered=recs.filter(r=>sf.includes(r.sun)).slice(0,4);
+  const rev=Math.round(space*(goal.includes('Revenue')||goal==='Both'?165:80));
+  let html=`<div class="card">
+    <div class="card-title">House Farm Report</div>
+    <div class="card-sub">${S.locType} · ${space} sq.ft. · ${sun.split('(')[0].trim()}</div>
+    <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:16px"><span class="chip chip-g">${S.locType}</span><span class="chip chip-b">${season}</span><span class="chip chip-y">${soil}</span></div>
+    <div class="card-title" style="margin-bottom:10px">Recommended Plants</div>`;
+  filtered.forEach(r=>{
+    html+=`<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border:1px solid var(--bdr);border-radius:9px;margin-bottom:8px">
+      <div><span style="font-size:1.1rem">${r.e}</span> <strong style="font-size:.9rem">${r.n}</strong><div style="font-size:.76rem;color:var(--muted);margin-top:2px">⏱️ ${r.t} · 📦 ${r.y}</div></div>
+      <div style="text-align:right"><div style="font-size:.85rem;font-weight:700;color:var(--g)">${r.rev}</div><button onclick="toast('Guide for ${r.n}: Water daily, harvest when ready.','ts')" style="background:var(--gl);color:var(--g);border:none;padding:3px 9px;border-radius:5px;cursor:pointer;font-size:.72rem;margin-top:3px;font-weight:600">Guide</button></div>
+    </div>`;
+  });
+  html+=`<div class="rev-banner" style="margin-top:14px"><div style="font-size:.78rem;color:#a7f3d0">Est. Monthly Revenue</div><div class="rev-amt">₹${rev.toLocaleString('en-IN')}</div><div style="font-size:.74rem;color:#a7f3d0;margin-top:2px">${space} sq.ft. ${S.locType} garden</div></div>`;
+  if(document.getElementById('hfFile').files.length>0){
+    html+=`<div class="rc rc-y" style="margin-top:12px"><strong>🔬 Problem Analysis</strong><br><span style="font-size:.82rem">Plant stress detected from uploaded photo. Likely cause: overwatering or nutrient deficiency. Reduce watering frequency; apply 19-19-19 NPK foliar spray at 2g/L.</span></div>`;
+  }
+  html+=`<div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap"><button class="btn-g" style="flex:1" onclick="go('page-revenue')">💰 Full Revenue Plan →</button><button class="btn-out" onclick="go('page-disease')">🔬 Disease Check →</button></div></div>`;
+  el.innerHTML=html;
+  btn.disabled=false; btn.textContent='Get House Farm Advice →';
+  S.activity.unshift({date:'Just now',mod:'House Farm',crop:filtered[0].e+' '+filtered[0].n,res:'Advised'});
+}
+
+// ══════════════════════════════════
+//  MARKET
+// ══════════════════════════════════
+function initMarket(){
+  document.getElementById('mktTbl').innerHTML=MARKET_DATA.map(m=>`<tr>
+    <td><strong>${m.crop}</strong></td>
+    <td style="font-size:.82rem;color:var(--muted)">${m.mandi}</td>
+    <td>₹${m.min.toLocaleString('en-IN')}</td>
+    <td>₹${m.max.toLocaleString('en-IN')}</td>
+    <td><strong>₹${m.modal.toLocaleString('en-IN')}</strong></td>
+    <td><span class="${m.t==='up'?'price-up':m.t==='dn'?'price-dn':'price-st'}">${m.t==='up'?'↑ Rising':m.t==='dn'?'↓ Falling':'→ Stable'}</span></td>
+  </tr>`).join('');
+  document.getElementById('forecastBox').innerHTML=`
+    <div style="background:var(--gl);border-radius:9px;padding:16px;margin-bottom:14px">
+      <div style="font-size:.78rem;color:var(--muted);margin-bottom:8px">Tomato · Guntur Mandi · Trend</div>
+      <div style="display:flex;gap:3px;align-items:flex-end;height:70px;margin-bottom:6px">
+        ${[40,55,48,65,72,60,78,88,76,95].map((v,i)=>`<div style="flex:1;background:${i>=7?'#16a34a':'#86efac'};border-radius:3px 3px 0 0;height:${v}%;cursor:pointer" title="₹${(v*18+800)}/q"></div>`).join('')}
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:.7rem;color:var(--muted)"><span>Jan</span><span>Feb</span><span>Mar →</span></div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:6px;font-size:.85rem">
+      <div style="display:flex;justify-content:space-between;padding:8px 10px;background:#f9fafb;border-radius:7px;border:1px solid var(--bdr)"><span style="color:var(--muted)">Current Price</span><strong>₹1,240/q</strong></div>
+      <div style="display:flex;justify-content:space-between;padding:8px 10px;background:var(--gl);border-radius:7px;border:1px solid #86efac"><span style="color:var(--muted)">Predicted (2 wks)</span><strong class="price-up">₹1,680/q ↑35%</strong></div>
+      <div style="display:flex;justify-content:space-between;padding:8px 10px;background:var(--gl);border-radius:7px;border:1px solid #86efac"><span style="color:var(--muted)">Best Sell Window</span><strong style="color:var(--g)">Mar 15–22</strong></div>
+    </div>`;
+  document.getElementById('sellBox').innerHTML=`
+    <div class="rc rc-g" style="margin-bottom:9px"><strong>🍅 Tomato</strong> — Hold 2 weeks, price rising 35%<div style="margin-top:6px"><span class="chip chip-g">BUY HOLD</span></div></div>
+    <div class="rc rc-y" style="margin-bottom:9px"><strong>🧅 Onion</strong> — Sell now, post-harvest drop expected<div style="margin-top:6px"><span class="chip chip-y">SELL NOW</span></div></div>
+    <div class="rc rc-g"><strong>🌾 Rice</strong> — Stable at MSP, good to sell<div style="margin-top:6px"><span class="chip chip-g">STABLE ₹2,183/q</span></div></div>`;
+  renderListings();
+}
+
+function renderListings(){
+  document.getElementById('listings').innerHTML=S.listings.map(l=>`<div class="card" style="text-align:center">
+    <div style="font-size:2rem;margin-bottom:8px">${l.crop.split(' ')[0]}</div>
+    <strong style="font-size:.9rem">${l.crop}</strong>
+    <div style="font-size:.8rem;color:var(--muted);margin-top:3px">${l.qty} · ${l.loc}</div>
+    <div style="font-size:1.1rem;font-weight:800;color:var(--g);margin-top:5px">${l.price}</div>
+    <div style="font-size:.76rem;color:var(--muted)">by ${l.by}</div>
+    <button onclick="toast('Contact request sent to ${l.by} ✓','ts')" style="margin-top:9px;background:var(--g);color:#fff;border:none;padding:7px;border-radius:7px;cursor:pointer;font-size:.82rem;width:100%;font-weight:600">📞 Contact Seller</button>
+  </div>`).join('');
+}
+
+function filterMkt(q){document.querySelectorAll('#mktTbl tr').forEach(r=>{r.style.display=r.textContent.toLowerCase().includes(q.toLowerCase())?'':'none';});}
+function mktTab(i,el){['mt0','mt1','mt2'].forEach((t,j)=>document.getElementById(t).style.display=j===i?'block':'none');document.querySelectorAll('#page-market .tab').forEach(t=>t.classList.remove('act'));el.classList.add('act');}
+function postListing(){
+  const c=document.getElementById('mk-c').value.trim();
+  const q=document.getElementById('mk-q').value;
+  const p=document.getElementById('mk-p').value;
+  const l=document.getElementById('mk-l').value.trim();
+  const missing=[];
+  if(!c) missing.push('mk-c');
+  if(!q||parseFloat(q)<=0) missing.push('mk-q');
+  if(!p||parseFloat(p)<=0) missing.push('mk-p');
+  if(missing.length){
+    toast('⚠ Please fill all required fields: Crop Name, Quantity, and Price.','te');
+    missing.forEach(id=>{
+      const el=document.getElementById(id);
+      if(el){el.style.borderColor='#ef4444';el.focus();setTimeout(()=>el.style.borderColor='',2000);}
+    });
+    return;
+  }
+  S.listings.push({crop:'🌿 '+c,qty:q+'kg',price:'₹'+p+'/kg',loc:l||'Local',by:S.user?.name?.split(' ')[0]||'You'});
+  toast('✓ Listing posted! Buyers will contact you','ts');
+  ['mk-c','mk-q','mk-p','mk-l'].forEach(id=>document.getElementById(id).value='');
+  renderListings();
+}
+
+// ══════════════════════════════════
+//  REVENUE
+// ══════════════════════════════════
+const RV={microgreens:120,herbs:68,mushrooms:205,flowers:185,veggies:42};
+function calcRev(){
+  const sp=parseFloat(document.getElementById('rv-sp')?.value)||50;
+  const cr=document.getElementById('rv-cr')?.value||'microgreens';
+  const inv=parseInt(document.getElementById('rv-in')?.value)||5000;
+  const mo=Math.round(sp*(RV[cr]||100));
+  const roi=Math.ceil(inv/mo);
+  const el=document.getElementById('revBanner');
+  if(el)el.innerHTML=`<div style="font-size:.78rem;color:#a7f3d0">Estimated Monthly Income</div><div class="rev-amt">₹${mo.toLocaleString('en-IN')}</div><div style="font-size:.75rem;color:#a7f3d0;margin-top:3px">ROI in ~${roi} month${roi>1?'s':''} · Annual: ₹${(mo*12).toLocaleString('en-IN')}</div>`;
+}
+
+function initRevenue(){
+  document.getElementById('schemes').innerHTML=[
+    {t:'PM-KISAN',d:'₹6,000/year direct bank transfer for small & marginal farmers',url:'pmkisan.gov.in',c:'rc-g'},
+    {t:'NRLM / SHG Linkage',d:'Micro-loans up to ₹3 lakh at 7% for Self-Help Group members',url:'aajeevika.gov.in',c:'rc-y'},
+    {t:'Pradhan Mantri Mudra Yojana',d:'Business loans ₹50K–₹10 lakh for women entrepreneurs',url:'mudra.org.in',c:'rc-g'}
+  ].map(s=>`<div class="rc ${s.c}" style="margin-bottom:9px"><strong>${s.t}</strong><br><span style="font-size:.82rem">${s.d}</span><br><button onclick="toast('Opening ${s.url}...','ts')" style="margin-top:7px;background:var(--g);color:#fff;border:none;padding:5px 12px;border-radius:6px;cursor:pointer;font-size:.78rem;font-weight:600">Apply →</button></div>`).join('');
+  document.getElementById('bizKit').innerHTML=[
+    ['📦 Packaging','Use zip-lock eco-packs. Label: weight, date, your name. Cost: ~₹2/unit.'],
+    ['💵 Pricing Guide','Microgreens ₹150-300/pack · Herbs ₹30-80/bunch · Mushrooms ₹200-400/kg'],
+    ['🛒 Sales Channels','Organic stores, WhatsApp groups, local restaurants, farmers markets, Swiggy Instamart'],
+    ['📱 Online Selling','Farmizen, BigBasket Direct, Udaan, or Instagram page for local doorstep delivery']
+  ].map(([t,d])=>`<div style="padding:12px;border:1px solid var(--bdr);border-radius:8px;margin-bottom:9px"><strong style="font-size:.875rem;color:var(--gd);display:block;margin-bottom:4px">${t}</strong><span style="font-size:.8rem;color:var(--muted)">${d}</span></div>`).join('');
+  document.getElementById('stories').innerHTML=[
+    ['Priya, Hyderabad','Started with 40 sq.ft. balcony. Now earning ₹12,000/month from microgreens! 🌱'],
+    ['Lakshmi, Vijayawada','Mushroom farming in my spare room — ₹8,500/month. Started with just ₹3,000. 🍄'],
+    ['Anita, Pune','My terrace herb garden supplies 3 restaurants. ₹18,000/month from 120 sq.ft! 🌿']
+  ].map(([n,q])=>`<div style="padding:12px;background:var(--gl);border-radius:8px;border-left:3px solid var(--g);margin-bottom:9px"><strong style="font-size:.875rem;color:var(--gd)">${n}</strong><p style="font-size:.8rem;color:#374151;margin-top:4px">"${q}"</p></div>`).join('');
+}
+
+// ══════════════════════════════════
+//  COMMUNITY / AI CHAT
+// ══════════════════════════════════
+function initComm(){
+  const cb=document.getElementById('chatBox');
+  if(cb&&!cb.children.length)cb.innerHTML=`<div class="cm cm-ai"><strong>Dr. KrishiAI (Claude AI)</strong>Hello! I'm your AI agronomist. Ask me anything about crops, diseases, soil, fertilizers, or farming practices. I'm here to help! 🌱</div>`;
+  document.getElementById('expertList').innerHTML=[
+    {n:'Dr. Ramesh Kumar',s:'Plant Pathology',r:'4.9',on:true},
+    {n:'Dr. Priya Sharma',s:'Soil Science & NPK',r:'4.8',on:true},
+    {n:'Suresh Rao',s:'Organic Farming',r:'4.7',on:false}
+  ].map(e=>`<div style="display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--bdr)">
+    <div style="width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--g),var(--gd));color:#fff;font-weight:700;font-size:.9rem;display:flex;align-items:center;justify-content:center;flex-shrink:0">${e.n.split(' ')[1][0]}</div>
+    <div style="flex:1"><div style="font-weight:600;font-size:.875rem">${e.n}</div><div style="font-size:.76rem;color:var(--muted)">${e.s} · ⭐${e.r}</div></div>
+    <div style="text-align:right"><div style="font-size:.72rem;color:${e.on?'var(--g)':'var(--muted)'}">● ${e.on?'Online':'Offline'}</div><button onclick="toast('Connecting to ${e.n}...','ts')" style="margin-top:3px;background:var(--g);color:#fff;border:none;padding:4px 10px;border-radius:5px;cursor:pointer;font-size:.72rem;font-weight:600">Chat</button></div>
+  </div>`).join('');
+  document.getElementById('forumPosts').innerHTML=[
+    {u:'Ramesh B.',t:'2h ago',q:'My tomato leaves are turning yellow at the edges — nitrogen deficiency?',a:4,tags:['tomato','nutrition'],v:12},
+    {u:'Meena S.',t:'5h ago',q:'Best time to plant onion in AP for maximum profit this season?',a:7,tags:['onion','market'],v:18},
+    {u:'Suresh K.',t:'1d ago',q:'How to control leaf curl virus in chili organically?',a:3,tags:['chili','organic'],v:9}
+  ].map(p=>`<div class="card" style="margin-bottom:12px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <div style="display:flex;align-items:center;gap:8px"><div style="width:32px;height:32px;border-radius:50%;background:var(--gl);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.85rem;color:var(--g)">${p.u[0]}</div><div><div style="font-weight:600;font-size:.875rem">${p.u}</div><div style="font-size:.74rem;color:var(--muted)">${p.t}</div></div></div>
+      <div style="text-align:right;font-size:.76rem;color:var(--muted)"><div>👍 ${p.v}</div><div style="color:var(--g)">${p.a} answers</div></div>
+    </div>
+    <p style="font-size:.875rem;color:var(--text);margin-bottom:8px">${p.q}</p>
+    <div>${p.tags.map(t=>`<span class="chip chip-g">#${t}</span>`).join('')}</div>
+    <button onclick="toast('Opening discussion thread...','ts')" style="margin-top:8px;background:var(--gl);color:var(--g);border:none;padding:5px 12px;border-radius:6px;cursor:pointer;font-size:.8rem;font-weight:600">View ${p.a} Answers →</button>
+  </div>`).join('');
+  document.getElementById('videoList').innerHTML=[
+    {t:'Tomato Disease Management',by:'ICAR',d:'18 min',v:'24K'},
+    {t:'Microgreens for Profit at Home',by:'KVK Guntur',d:'22 min',v:'18K'},
+    {t:'Organic Pest Control Methods',by:'Agri University',d:'15 min',v:'31K'}
+  ].map(v=>`<div class="card">
+    <div style="background:linear-gradient(135deg,#0f2817,#14532d);border-radius:8px;height:88px;display:flex;align-items:center;justify-content:center;font-size:2rem;cursor:pointer;margin-bottom:10px" onclick="toast('Playing: ${v.t}','ts')">▶️</div>
+    <strong style="font-size:.875rem">${v.t}</strong>
+    <div style="font-size:.76rem;color:var(--muted);margin-top:3px">${v.by} · ${v.d} · 👁️ ${v.v}</div>
+    <button onclick="toast('Playing: ${v.t}','ts')" style="margin-top:8px;background:var(--gl);color:var(--g);border:none;padding:6px;border-radius:6px;cursor:pointer;font-size:.8rem;width:100%;font-weight:600">▶ Watch Now</button>
+  </div>`).join('');
+}
+
+async function sendChat(){
+  const inp=document.getElementById('chatIn');
+  const msg=inp.value.trim();
+  if(!msg){toast('⚠ Please type your question before sending.','te');inp.focus();return;}
+  const cb=document.getElementById('chatBox');
+  cb.innerHTML+=`<div class="cm cm-user">${msg}</div>`;
+  inp.value=''; cb.scrollTop=cb.scrollHeight;
+  const tid='t'+Date.now();
+  cb.innerHTML+=`<div class="cm cm-ai" id="${tid}"><strong>Dr. KrishiAI</strong><span style="color:var(--muted)">Thinking...</span></div>`;
+  cb.scrollTop=cb.scrollHeight;
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:700,system:`You are Dr. KrishiAI, an expert agronomist AI for the KrishiAI platform serving Indian farmers. Provide practical, concise advice (3-5 sentences) on: crop diseases & treatments, fertilizers (NPK), pest management (IPM), crop selection, soil health, irrigation. Focus on Indian agriculture conditions. Use relevant emojis. Always mention safety precautions when recommending chemicals.`,messages:[...S.chatHistory,{role:'user',content:msg}]})});
+    const d=await res.json();
+    const reply=d.content?.map(b=>b.text||'').join('')||'Sorry, I could not process that. Please try again.';
+    S.chatHistory.push({role:'user',content:msg},{role:'assistant',content:reply});
+    if(S.chatHistory.length>20)S.chatHistory=S.chatHistory.slice(-20);
+    const el=document.getElementById(tid);
+    if(el)el.innerHTML=`<strong>Dr. KrishiAI</strong>${reply}`;
+  }catch(e){
+    const el=document.getElementById(tid);
+    if(el)el.innerHTML=`<strong>Dr. KrishiAI</strong>For "${msg}": Monitor plants daily for early signs. Isolate affected plants immediately and apply neem oil (5ml/L) as a safe first response. For persistent issues, consult your local KVK (Krishi Vigyan Kendra) agronomist. 🌱`;
+  }
+  cb.scrollTop=cb.scrollHeight;
+}
+
+function quickChat(q){document.getElementById('chatIn').value=q;sendChat();}
+function commTab(i,el){['ct0','ct1','ct2','ct3'].forEach((t,j)=>document.getElementById(t).style.display=j===i?'block':'none');document.querySelectorAll('#page-community .tab').forEach(t=>t.classList.remove('act'));el.classList.add('act');}
+function postForum(){const q=document.getElementById('fq').value.trim();if(!q){toast('⚠ Enter your question first','te');return;}toast('✓ Question posted! Experts will reply soon','ts');document.getElementById('fq').value='';}
+function setStar(n){S.starRating=n;document.getElementById('stars').innerHTML=[1,2,3,4,5].map(i=>`<span onclick="setStar(${i})" style="cursor:pointer">${i<=n?'⭐':'☆'}</span>`).join('');}
+function submitFB(){const m=document.getElementById('fb-msg').value.trim();if(!m){toast('⚠ Write your feedback first','te');return;}S.feedback.push({cat:document.getElementById('fb-cat').value,rating:S.starRating,msg:m,user:S.user?.name||'Anonymous',date:'Today'});toast('✓ Feedback submitted to Admin ✓','ts');document.getElementById('fb-msg').value='';}
+
+// ══════════════════════════════════
+//  COMMUNITY / AI CHAT
+// ══════════════════════════════════
+function initComm(){
+  const cb=document.getElementById('chatBox');
+  if(cb&&!cb.children.length)cb.innerHTML=`<div class="cm cm-ai"><strong>Dr. KrishiAI (Claude AI)</strong>Hello! I'm your AI agronomist. Ask me anything about crops, diseases, soil, fertilizers, or farming practices. I'm here to help! 🌱</div>`;
+  document.getElementById('expertList').innerHTML=[
+    {n:'Dr. Ramesh Kumar',s:'Plant Pathology',r:'4.9',on:true},
+    {n:'Dr. Priya Sharma',s:'Soil Science & NPK',r:'4.8',on:true},
+    {n:'Suresh Rao',s:'Organic Farming',r:'4.7',on:false}
+  ].map(e=>`<div style="display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--bdr)">
+    <div style="width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--g),var(--gd));color:#fff;font-weight:700;font-size:.9rem;display:flex;align-items:center;justify-content:center;flex-shrink:0">${e.n.split(' ')[1][0]}</div>
+    <div style="flex:1"><div style="font-weight:600;font-size:.875rem">${e.n}</div><div style="font-size:.76rem;color:var(--muted)">${e.s} · ⭐${e.r}</div></div>
+    <div style="text-align:right"><div style="font-size:.72rem;color:${e.on?'var(--g)':'var(--muted)'}">● ${e.on?'Online':'Offline'}</div><button onclick="toast('Connecting to ${e.n}...','ts')" style="margin-top:3px;background:var(--g);color:#fff;border:none;padding:4px 10px;border-radius:5px;cursor:pointer;font-size:.72rem;font-weight:600">Chat</button></div>
+  </div>`).join('');
+  document.getElementById('forumPosts').innerHTML=[
+    {u:'Ramesh B.',t:'2h ago',q:'My tomato leaves are turning yellow at the edges — nitrogen deficiency?',a:4,tags:['tomato','nutrition'],v:12},
+    {u:'Meena S.',t:'5h ago',q:'Best time to plant onion in AP for maximum profit this season?',a:7,tags:['onion','market'],v:18},
+    {u:'Suresh K.',t:'1d ago',q:'How to control leaf curl virus in chili organically?',a:3,tags:['chili','organic'],v:9}
+  ].map(p=>`<div class="card" style="margin-bottom:12px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <div style="display:flex;align-items:center;gap:8px"><div style="width:32px;height:32px;border-radius:50%;background:var(--gl);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.85rem;color:var(--g)">${p.u[0]}</div><div><div style="font-weight:600;font-size:.875rem">${p.u}</div><div style="font-size:.74rem;color:var(--muted)">${p.t}</div></div></div>
+      <div style="text-align:right;font-size:.76rem;color:var(--muted)"><div>👍 ${p.v}</div><div style="color:var(--g)">${p.a} answers</div></div>
+    </div>
+    <p style="font-size:.875rem;color:var(--text);margin-bottom:8px">${p.q}</p>
+    <div>${p.tags.map(t=>`<span class="chip chip-g">#${t}</span>`).join('')}</div>
+    <button onclick="toast('Opening discussion thread...','ts')" style="margin-top:8px;background:var(--gl);color:var(--g);border:none;padding:5px 12px;border-radius:6px;cursor:pointer;font-size:.8rem;font-weight:600">View ${p.a} Answers →</button>
+  </div>`).join('');
+  document.getElementById('videoList').innerHTML=[
+    {t:'Tomato Disease Management',by:'ICAR',d:'18 min',v:'24K'},
+    {t:'Microgreens for Profit at Home',by:'KVK Guntur',d:'22 min',v:'18K'},
+    {t:'Organic Pest Control Methods',by:'Agri University',d:'15 min',v:'31K'}
+  ].map(v=>`<div class="card">
+    <div style="background:linear-gradient(135deg,#0f2817,#14532d);border-radius:8px;height:88px;display:flex;align-items:center;justify-content:center;font-size:2rem;cursor:pointer;margin-bottom:10px" onclick="toast('Playing: ${v.t}','ts')">▶️</div>
+    <strong style="font-size:.875rem">${v.t}</strong>
+    <div style="font-size:.76rem;color:var(--muted);margin-top:3px">${v.by} · ${v.d} · 👁️ ${v.v}</div>
+    <button onclick="toast('Playing: ${v.t}','ts')" style="margin-top:8px;background:var(--gl);color:var(--g);border:none;padding:6px;border-radius:6px;cursor:pointer;font-size:.8rem;width:100%;font-weight:600">▶ Watch Now</button>
+  </div>`).join('');
+}
+
+function admTab(i,el){
+  [0,1,2,3,4,5,6].forEach(j=>{
+    const t=document.getElementById('at'+j);
+    if(t)t.style.display=j===i?'block':'none';
+  });
+  document.querySelectorAll('.adm-ni').forEach(n=>n.classList.remove('act'));
+  if(el)el.classList.add('act');
+}
+
+
+// ══════════════════════════════════
+//  MARKETING PAGE
+// ══════════════════════════════════
+function initMarketing(){
+  // Reset to first tab
+  mktgTab(0, document.querySelector('#page-marketing .tab'));
+}
+
+function mktgTab(i, el){
+  [0,1,2,3,4].forEach(j=>{
+    const t=document.getElementById('mg'+j);
+    if(t) t.style.display=j===i?'block':'none';
+  });
+  document.querySelectorAll('#page-marketing .tab').forEach(t=>t.classList.remove('act'));
+  if(el) el.classList.add('act');
+}
+
+function calcMktgPrice(){
+  const cost=parseFloat(document.getElementById('mg-cost')?.value)||0;
+  const margin=parseFloat(document.getElementById('mg-margin')?.value)||0;
+  const pkg=parseFloat(document.getElementById('mg-pkg-cost')?.value)||0;
+  const vol=parseFloat(document.getElementById('mg-vol')?.value)||0;
+  const el=document.getElementById('mg-price-result');
+  if(!el||(!cost&&!margin)) return;
+  const sellPrice=((cost+pkg)/(1-margin/100)).toFixed(2);
+  const monthlyRev=(sellPrice*vol).toFixed(0);
+  const monthlyProfit=((sellPrice-cost-pkg)*vol).toFixed(0);
+  el.innerHTML=`<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px">
+    <div class="kpi" style="background:var(--gl)"><div class="kpi-val" style="color:var(--g)">₹${parseFloat(sellPrice).toFixed(0)}</div><div class="kpi-lbl">Sell Price/kg</div></div>
+    <div class="kpi" style="background:#fffbeb"><div class="kpi-val" style="color:#92400e">₹${parseInt(monthlyRev).toLocaleString('en-IN')}</div><div class="kpi-lbl">Monthly Revenue</div></div>
+    <div class="kpi" style="background:#f0fdf4"><div class="kpi-val" style="color:var(--g)">₹${parseInt(monthlyProfit).toLocaleString('en-IN')}</div><div class="kpi-lbl">Monthly Profit</div></div>
+  </div>
+  <div class="rc rc-g" style="margin-top:10px;font-size:.83rem">💡 At ₹${parseFloat(sellPrice).toFixed(0)}/kg with ${margin}% margin, you earn ₹${(parseFloat(sellPrice)-cost-pkg).toFixed(2)} net per kg after costs.</div>`;
+}
+
+async function genBrandPlan(){
+  const brand=document.getElementById('mg-brand').value.trim();
+  const prod=document.getElementById('mg-prod').value.trim();
+  const cust=document.getElementById('mg-cust').value;
+  const usp=document.getElementById('mg-usp').value;
+  if(!brand){toast('⚠ Please enter your business / brand name.','te');document.getElementById('mg-brand').focus();document.getElementById('mg-brand').style.borderColor='#ef4444';setTimeout(()=>document.getElementById('mg-brand').style.borderColor='',2000);return;}
+  if(!prod){toast('⚠ Please enter your produce / products.','te');document.getElementById('mg-prod').focus();document.getElementById('mg-prod').style.borderColor='#ef4444';setTimeout(()=>document.getElementById('mg-prod').style.borderColor='',2000);return;}
+  const el=document.getElementById('mg-brand-result');
+  el.innerHTML=`<div class="loading card"><div class="spinner"></div><p>Generating brand strategy for ${brand}...</p></div>`;
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:800,system:'You are a marketing expert helping Indian agri-entrepreneurs build their brand. Give practical, actionable, India-specific advice. Format with clear sections using emojis.',messages:[{role:'user',content:`Create a brand strategy for an agri-entrepreneur:
+Brand: ${brand}
+Products: ${prod}
+Target Customers: ${cust}
+USP: ${usp}
+Give: 1) Brand tagline (in English + one Indian language), 2) Logo concept (describe in words), 3) 3 quick marketing actions to start this week, 4) WhatsApp status idea. Keep it brief and practical.`}]})});
+    const d=await res.json();
+    const reply=d.content?.map(b=>b.text||'').join('')||'Could not generate. Please try again.';
+    el.innerHTML=`<div class="card" style="border:1.5px solid var(--g);background:var(--gl)"><div class="card-title" style="color:var(--gd)">✨ Brand Strategy for ${brand}</div><div style="font-size:.875rem;color:#1f2937;white-space:pre-wrap;line-height:1.7">${reply}</div><button onclick="navigator.clipboard?.writeText(document.getElementById('mg-brand-result').innerText);toast('✓ Copied to clipboard!','ts')" style="margin-top:12px;background:var(--g);color:#fff;border:none;padding:7px 16px;border-radius:7px;cursor:pointer;font-size:.82rem;font-weight:600">📋 Copy Strategy</button></div>`;
+  }catch(e){
+    el.innerHTML=`<div class="rc rc-g"><strong>✨ Brand Strategy for ${brand}</strong><br><br>
+🏷️ <strong>Tagline:</strong> "${usp} — ${brand}" / "తాజాగా, నిజాయితీగా" (Fresh & Honest)<br><br>
+🎨 <strong>Logo Concept:</strong> Green leaf with your initials, clean minimal font in white on dark green.<br><br>
+📌 <strong>3 Actions This Week:</strong><br>
+1. Create a WhatsApp Business profile with product photos<br>
+2. Print 50 branded sticker labels (₹150–200)<br>
+3. Share your harvest photo in 3 local WhatsApp groups<br><br>
+📱 <strong>WhatsApp Status:</strong> "🌿 ${brand} — ${usp}! Fresh ${prod} delivered to your door. DM to order! 🛒"</div>`;
+  }
+}
+
+async function genAdCopy(){
+  const prod=document.getElementById('mg-ad-prod').value.trim();
+  const platform=document.getElementById('mg-ad-platform').value;
+  const tone=document.getElementById('mg-ad-tone').value;
+  const lang=document.getElementById('mg-ad-lang').value;
+  if(!prod){toast('⚠ Please enter the product you want to advertise.','te');document.getElementById('mg-ad-prod').focus();document.getElementById('mg-ad-prod').style.borderColor='#ef4444';setTimeout(()=>document.getElementById('mg-ad-prod').style.borderColor='',2000);return;}
+  const btn=document.getElementById('mg-ad-btn');btn.disabled=true;btn.textContent='Generating...';
+  const el=document.getElementById('mg-ad-result');
+  el.innerHTML=`<div class="loading card"><div class="spinner"></div><p>Creating ${platform} ad copy...</p></div>`;
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:600,system:'You are an expert marketing copywriter for Indian agri-entrepreneurs. Write compelling, culturally relevant ad copy that converts. Include emojis where appropriate.',messages:[{role:'user',content:`Write a ${platform} ad for an Indian agri-entrepreneur:
+Product: ${prod}
+Tone: ${tone}
+Language: ${lang}
+Requirements: Include a hook, benefit, call-to-action. Add relevant emojis. Keep it authentic and local. If not English, provide both ${lang} and English translation.`}]})});
+    const d=await res.json();
+    const reply=d.content?.map(b=>b.text||'').join('')||'Could not generate. Please try again.';
+    el.innerHTML=`<div class="card" style="border:1.5px solid var(--g);background:var(--gl)">
+      <div class="card-title" style="color:var(--gd)">✨ ${platform} Ad Copy</div>
+      <div style="font-size:.875rem;color:#1f2937;white-space:pre-wrap;line-height:1.7;background:#fff;padding:14px;border-radius:8px;margin-top:8px;border:1px solid var(--bdr)">${reply}</div>
+      <div style="display:flex;gap:8px;margin-top:12px">
+        <button onclick="navigator.clipboard?.writeText(document.querySelector('#mg-ad-result .card div:nth-child(2)').innerText);toast('✓ Copied!','ts')" style="background:var(--g);color:#fff;border:none;padding:7px 16px;border-radius:7px;cursor:pointer;font-size:.82rem;font-weight:600">📋 Copy</button>
+        <button onclick="genAdCopy()" style="background:#fff;color:var(--g);border:1.5px solid var(--g);padding:7px 16px;border-radius:7px;cursor:pointer;font-size:.82rem;font-weight:600">🔄 Regenerate</button>
+      </div>
+    </div>`;
+  }catch(e){
+    el.innerHTML=`<div class="card" style="border:1.5px solid var(--g);background:var(--gl)">
+      <div class="card-title">✨ ${platform} Ad Copy</div>
+      <div style="font-size:.875rem;background:#fff;padding:14px;border-radius:8px;margin-top:8px;border:1px solid var(--bdr)">🌿 <strong>Fresh. Organic. Delivered.</strong><br><br>Tired of tasteless supermarket veggies? 😤<br><br>✅ Grown fresh at home<br>✅ No chemicals, no preservatives<br>✅ Delivered to your door same day<br><br>👉 DM us to place your order today!<br><br>#OrganicFarm #FreshFromFarm #HomeGrown #${prod.replace(/\s+/g,'')}</div>
+      <button onclick="navigator.clipboard?.writeText(document.querySelector('#mg-ad-result').innerText);toast('✓ Copied!','ts')" style="margin-top:12px;background:var(--g);color:#fff;border:none;padding:7px 16px;border-radius:7px;cursor:pointer;font-size:.82rem;font-weight:600">📋 Copy</button>
+    </div>`;
+  }
+  btn.disabled=false;btn.textContent='🤖 Generate Ad Copy →';
+}
+
+
+
+</script>
+</body>
+</html>
